@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Física · Clases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#27342E;--bg2:#1E2924;--panel:#30403A;--line:rgba(238,245,241,.06);--chalk:#EEF5F1;--dim:#B9C9C1;--mint:#9FE0C4;--blue:#9CC9F2;--yellow:#F6D776}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background-color:var(--bg);color:var(--chalk);font-family:Nunito,system-ui,sans-serif;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:48px 24px 80px}
+.kicker{font-family:Caveat,cursive;font-size:28px;color:var(--acc,var(--mint))}
+h1{font-family:Caveat,cursive;font-size:76px;line-height:1;margin:6px 0 8px}
+h2{font-family:Caveat,cursive;font-size:40px;margin:36px 0 12px;color:var(--acc,var(--mint))}
+.sub{color:var(--dim);font-size:19px}
+.line{height:3px;width:110px;background:var(--acc,var(--mint));border-radius:3px;margin:14px 0 8px}
+.back{display:inline-block;color:var(--dim);font-weight:700;margin-bottom:18px}
+.back:hover{color:var(--chalk)}
+
+:root{--acc:#9CC9F2}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.prog{min-width:260px}
+.bar{height:10px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:16px;background:rgba(48,64,58,.9);border:2px solid rgba(238,245,241,.12);border-radius:14px;padding:14px 18px;transition:all .2s}
+a.item:hover{border-color:var(--acc);transform:translateX(4px)}
+.num{flex:none;width:42px;height:42px;border-radius:12px;background:var(--acc);color:#16211C;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px}
+.item .t{flex:1;font-weight:700;font-size:19px}
+.item .pg{color:var(--dim);font-size:15px;white-space:nowrap}
+.tag{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.item.off{opacity:.5} .item.off .num{background:rgba(238,245,241,.18);color:var(--chalk)}
+.item.off .tag{background:rgba(238,245,241,.1);color:var(--dim)}
+a.item .tag{background:var(--acc);color:#16211C}
+.filters{display:flex;gap:8px;margin-top:22px}
+.filters button{font-family:inherit;font-weight:800;font-size:15px;border-radius:999px;padding:6px 16px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+.filters button.on{background:var(--acc);color:#16211C}
+</style>
+</head>
+<body><div class="wrap">
+<a class="back" href="../">← Inicio</a>
+<div class="top">
+  <div><div class="kicker">F = ma</div><h1>Física</h1><div class="line"></div><p class="sub">Guía CONAMAT · un subtema por clase</p></div>
+  <div class="prog"><p class="sub"><b id="cnt"></b> clases disponibles</p><div class="bar"><i id="bar"></i></div></div>
+</div>
+<div class="filters"><button class="on" data-f="all">Todas</button><button data-f="on">Disponibles</button></div>
+<div id="units"></div>
+</div>
+<script>
+/* ============================================================
+   PARA PUBLICAR UNA CLASE NUEVA:
+   1. Sube su carpeta dentro de esta carpeta (fisica/) con el
+      nombre EXACTO que aparece en "dir".
+   2. Aquí abajo cambia  listo:false  por  listo:true  en esa clase.
+   ============================================================ */
+const UNIDADES = {"1": "Cinemática", "2": "Fuerzas, leyes de Newton y ley de la gravitación universal", "3": "Trabajo y leyes de la conservación", "4": "Termodinámica", "5": "Ondas", "6": "Electromagnetismo", "7": "Fluidos", "8": "Óptica", "9": "Física contemporánea"};
+const CLASES = [
+ {
+  u: 1,
+  t: "Conceptos básicos: magnitud, fenómeno físico, mecánica y cinemática",
+  p: "337–338",
+  dir: "01-conceptos-basicos-magnitud-fenomeno",
+  listo: true
+ },
+ {
+  u: 1,
+  t: "Movimiento rectilíneo uniforme (MRU) y velocidad media",
+  p: "338–341",
+  dir: "02-movimiento-rectilineo-uniforme-velocidad",
+  listo: false
+ },
+ {
+  u: 1,
+  t: "Gráficas del MRU",
+  p: "341–342",
+  dir: "03-graficas-mru",
+  listo: false
+ },
+ {
+  u: 1,
+  t: "MRUA: concepto y gráficas",
+  p: "342–344",
+  dir: "04-mrua-concepto-graficas",
+  listo: false
+ },
+ {
+  u: 1,
+  t: "Fórmulas del MRUA y problemas",
+  p: "344–345",
+  dir: "05-formulas-mrua-problemas",
+  listo: false
+ },
+ {
+  u: 1,
+  t: "Caída libre y tiro vertical",
+  p: "345–348",
+  dir: "06-caida-libre-tiro-vertical",
+  listo: false
+ },
+ {
+  u: 1,
+  t: "Tiro parabólico (movimiento de proyectiles)",
+  p: "348–357",
+  dir: "07-tiro-parabolico",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Concepto de fuerza, carácter vectorial y superposición de fuerzas",
+  p: "357–361",
+  dir: "08-concepto-fuerza-caracter-vectorial",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Primera y segunda ley de Newton; concepto de peso",
+  p: "361–363",
+  dir: "09-primera-segunda-ley-newton",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Tercera ley de Newton",
+  p: "363–364",
+  dir: "10-tercera-ley-newton",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Estática: condiciones de equilibrio y torca",
+  p: "364–366",
+  dir: "11-estatica-condiciones-equilibrio-torca",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Ley de Hooke",
+  p: "366–367",
+  dir: "12-ley-hooke",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Ley de gravitación universal y leyes de Kepler",
+  p: "367–376",
+  dir: "13-ley-gravitacion-universal-leyes",
+  listo: false
+ },
+ {
+  u: 3,
+  t: "Trabajo mecánico y potencia",
+  p: "376–379",
+  dir: "14-trabajo-mecanico-potencia",
+  listo: false
+ },
+ {
+  u: 3,
+  t: "Energía cinética y energía potencial",
+  p: "379–381",
+  dir: "15-energia-cinetica-energia-potencial",
+  listo: false
+ },
+ {
+  u: 3,
+  t: "Conservación de la energía mecánica",
+  p: "381–383",
+  dir: "16-conservacion-energia-mecanica",
+  listo: false
+ },
+ {
+  u: 3,
+  t: "Impulso y cantidad de movimiento",
+  p: "383–385",
+  dir: "17-impulso-cantidad-movimiento",
+  listo: false
+ },
+ {
+  u: 3,
+  t: "Choques elásticos e inelásticos; conservación de la cantidad de movimiento",
+  p: "385–386",
+  dir: "18-choques-elasticos-inelasticos-conservacion",
+  listo: false
+ },
+ {
+  u: 3,
+  t: "Fuerza de fricción y coeficiente de fricción",
+  p: "386–392",
+  dir: "19-fuerza-friccion-coeficiente-friccion",
+  listo: false
+ },
+ {
+  u: 4,
+  t: "Calor y temperatura, escalas termométricas y equilibrio térmico",
+  p: "392–394",
+  dir: "20-calor-temperatura-escalas-termometricas",
+  listo: false
+ },
+ {
+  u: 4,
+  t: "Transferencia de calor y capacidad térmica específica",
+  p: "394–397",
+  dir: "21-transferencia-calor-capacidad-termica",
+  listo: false
+ },
+ {
+  u: 4,
+  t: "Leyes de la termodinámica",
+  p: "397–399",
+  dir: "22-leyes-termodinamica",
+  listo: false
+ },
+ {
+  u: 4,
+  t: "Teoría cinética de los gases y ecuación de los gases ideales",
+  p: "399–406",
+  dir: "23-teoria-cinetica-gases-ecuacion",
+  listo: false
+ },
+ {
+  u: 5,
+  t: "Ondas mecánicas transversales y longitudinales",
+  p: "406–409",
+  dir: "24-ondas-mecanicas-transversales-longitudinales",
+  listo: false
+ },
+ {
+  u: 5,
+  t: "Reflexión, refracción, difracción e interferencia; energía de una onda",
+  p: "409–415",
+  dir: "25-reflexion-refraccion-difraccion-interferencia",
+  listo: false
+ },
+ {
+  u: 6,
+  t: "Ley de Coulomb",
+  p: "415–417",
+  dir: "26-ley-coulomb",
+  listo: false
+ },
+ {
+  u: 6,
+  t: "Campo eléctrico",
+  p: "417–418",
+  dir: "27-campo-electrico",
+  listo: false
+ },
+ {
+  u: 6,
+  t: "Ley de Ohm y potencia eléctrica",
+  p: "418–420",
+  dir: "28-ley-ohm-potencia-electrica",
+  listo: false
+ },
+ {
+  u: 6,
+  t: "Circuitos de resistencias en serie y en paralelo",
+  p: "420–424",
+  dir: "29-circuitos-resistencias-serie-paralelo",
+  listo: false
+ },
+ {
+  u: 6,
+  t: "Circuitos de capacitores",
+  p: "424–426",
+  dir: "30-circuitos-capacitores",
+  listo: false
+ },
+ {
+  u: 6,
+  t: "Campo magnético e inducción electromagnética",
+  p: "426–427",
+  dir: "31-campo-magnetico-induccion-electromagnetica",
+  listo: false
+ },
+ {
+  u: 6,
+  t: "Campos inducidos por conductor recto, espira, bobina y solenoide",
+  p: "427–428",
+  dir: "32-campos-inducidos-conductor-recto",
+  listo: false
+ },
+ {
+  u: 6,
+  t: "La luz como onda electromagnética, espectro, leyes de Ampère y Faraday",
+  p: "428–437",
+  dir: "33-luz-como-onda-electromagnetica",
+  listo: false
+ },
+ {
+  u: 7,
+  t: "Presión atmosférica y principio de Pascal",
+  p: "437–440",
+  dir: "34-presion-atmosferica-principio-pascal",
+  listo: false
+ },
+ {
+  u: 7,
+  t: "Principio de Arquímedes",
+  p: "440–442",
+  dir: "35-principio-arquimedes",
+  listo: false
+ },
+ {
+  u: 7,
+  t: "Presión hidrostática, tensión superficial y capilaridad",
+  p: "442–443",
+  dir: "36-presion-hidrostatica-tension-superficial",
+  listo: false
+ },
+ {
+  u: 7,
+  t: "Hidrodinámica: gasto, flujo y ecuación de continuidad",
+  p: "443–445",
+  dir: "37-hidrodinamica-gasto-flujo-ecuacion",
+  listo: false
+ },
+ {
+  u: 7,
+  t: "Ecuación de Bernoulli y viscosidad",
+  p: "445–452",
+  dir: "38-ecuacion-bernoulli-viscosidad",
+  listo: false
+ },
+ {
+  u: 8,
+  t: "Reflexión y refracción de la luz; índice de refracción",
+  p: "452–454",
+  dir: "39-reflexion-refraccion-luz-indice",
+  listo: false
+ },
+ {
+  u: 8,
+  t: "Espejos planos y esféricos",
+  p: "454–458",
+  dir: "40-espejos-planos-esfericos",
+  listo: false
+ },
+ {
+  u: 8,
+  t: "Lentes convergentes y divergentes; la luz desde el punto de vista contemporáneo",
+  p: "458–466",
+  dir: "41-lentes-convergentes-divergentes-luz",
+  listo: false
+ },
+ {
+  u: 9,
+  t: "Estructura atómica: experimento de Rutherford y modelo de Bohr",
+  p: "466–467",
+  dir: "42-estructura-atomica-experimento-rutherford",
+  listo: false
+ },
+ {
+  u: 9,
+  t: "Física nuclear: radiactividad, decaimiento, fisión y fusión",
+  p: "467–468",
+  dir: "43-fisica-nuclear-radiactividad-decaimiento",
+  listo: false
+ },
+ {
+  u: 9,
+  t: "Relatividad, aplicaciones de la energía nuclear y otras formas de energía",
+  p: "468–476",
+  dir: "44-relatividad-aplicaciones-energia-nuclear",
+  listo: false
+ }
+];
+
+function render(f){
+  const box=document.getElementById('units');box.innerHTML='';let u=null,list=null;
+  CLASES.forEach((c,i)=>{
+    if(f==='on'&&!c.listo)return;
+    if(c.u!==u){u=c.u;box.insertAdjacentHTML('beforeend',`<h2>Unidad ${u} · ${UNIDADES[u]}</h2><div class="list"></div>`);list=box.lastElementChild}
+    const inner=`<div class="num">${i+1}</div><div class="t">${c.t}</div><div class="pg">págs. ${c.p}</div><span class="tag">${c.listo?'Ver clase →':'Próximamente'}</span>`;
+    list.insertAdjacentHTML('beforeend',c.listo?`<a class="item" href="${c.dir}/">${inner}</a>`:`<div class="item off">${inner}</div>`);
+  });
+  if(!box.innerHTML)box.innerHTML='<p class="sub" style="margin-top:30px">Todavía no hay clases publicadas.</p>';
+}
+const n=CLASES.filter(c=>c.listo).length;
+document.getElementById('cnt').textContent=`${n} de ${CLASES.length}`;
+document.getElementById('bar').style.width=(n/CLASES.length*100)+'%';
+document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render(b.dataset.f)});
+render('all');
+</script>
+</body></html>

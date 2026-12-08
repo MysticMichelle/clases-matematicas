@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sesión 1 · Números reales: clasificación, suma y resta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#27342E; --bg2:#1E2924; --panel:#30403A; --line:rgba(238,245,241,.06);
+  --chalk:#EEF5F1; --dim:#B9C9C1; --mint:#9FE0C4; --mint2:#5FBF99;
+  --yellow:#F6D776; --coral:#F4A28C; --blue:#9CC9F2; --lilac:#C9B6F2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg2);color:var(--chalk);font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+
+/* ---------- escenario 16:9 que se escala ---------- */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;flex:none;transform-origin:center center;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:40px 40px;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#stage::before,#stage::after{content:"";position:absolute;border-radius:50%;background:rgba(0,0,0,.18);pointer-events:none}
+#stage::before{width:420px;height:300px;left:-160px;top:-170px}
+#stage::after{width:520px;height:360px;right:-200px;bottom:-220px}
+
+.slide{position:absolute;inset:0;padding:56px 80px 84px;display:none;flex-direction:column;z-index:1}
+.slide.active{display:flex;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.kicker{font-family:Caveat,cursive;font-size:30px;color:var(--mint);line-height:1}
+h1{font-family:Caveat,cursive;font-weight:700;font-size:96px;line-height:.95}
+h2{font-family:Caveat,cursive;font-weight:700;font-size:62px;line-height:1;margin:4px 0 18px}
+h3{font-size:22px;font-weight:800;margin-bottom:6px}
+p,li{font-size:22px;line-height:1.45}
+.dim{color:var(--dim)}
+.mint{color:var(--mint)} .yellow{color:var(--yellow)} .coral{color:var(--coral)} .blue{color:var(--blue)} .lilac{color:var(--lilac)}
+.chalk-line{height:3px;width:120px;background:var(--mint);border-radius:3px;margin:10px 0 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:rgba(48,64,58,.85);border:2px solid rgba(159,224,196,.18);border-radius:16px;padding:18px 20px}
+.card.hl{border-color:var(--mint)}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(159,224,196,.16);color:var(--mint);font-weight:700;font-size:16px}
+.math{font-family:"Nunito",sans-serif;font-weight:700;letter-spacing:.5px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.05}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.fr>span:last-child{padding:0 4px}
+.btn{background:var(--mint);color:#16211C;border:none;border-radius:10px;padding:9px 18px;font-weight:800;font-size:18px}
+.btn.ghost{background:transparent;color:var(--mint);border:2px solid var(--mint)}
+.btn:hover{filter:brightness(1.08)}
+.field{background:#1E2924;border:2px solid rgba(159,224,196,.35);color:var(--chalk);border-radius:10px;padding:8px 10px;font-size:20px;font-weight:700;width:90px;text-align:center}
+.step{opacity:0;transform:translateY(6px);transition:all .35s ease}
+.step.shown{opacity:1;transform:none}
+.note{font-size:17px;color:var(--dim)}
+
+/* barra inferior */
+#bar{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;gap:14px;padding:0 26px;z-index:5;background:linear-gradient(transparent,rgba(0,0,0,.25))}
+#progress{flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden}
+#progress i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+#bar button{background:rgba(255,255,255,.08);border:none;color:var(--chalk);width:38px;height:38px;border-radius:10px;font-size:18px}
+#bar button:hover{background:rgba(159,224,196,.25)}
+#count{font-weight:800;font-size:16px;color:var(--dim);min-width:64px;text-align:center}
+#stepHint{font-size:14px;color:var(--yellow);min-width:150px;text-align:right}
+
+/* portada */
+.cover-eq{position:absolute;font-family:Caveat,cursive;color:rgba(238,245,241,.55);font-size:40px}
+
+/* árbol de clasificación */
+.tree{margin-top:2px}.br{display:flex;align-items:center;gap:14px}.kids{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-left:3px solid var(--mint);border-radius:14px;padding:6px 0 6px 16px}
+.node{background:var(--panel);border:2px solid rgba(159,224,196,.3);border-radius:12px;padding:6px 14px;font-weight:800;font-size:18px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.node:hover,.node.sel{border-color:var(--yellow);color:var(--yellow);transform:translateY(-2px)}
+.row{display:flex;justify-content:center;gap:16px}
+#treeInfo{min-height:96px}
+
+/* conjuntos anidados */
+.sets{position:relative;width:560px;height:400px}
+.set{position:absolute;border:3px solid;border-radius:26px;transition:all .3s;padding:8px 14px;font-weight:800;font-size:18px}
+.set.on{box-shadow:0 0 0 4px rgba(246,215,118,.35) inset;background:rgba(246,215,118,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--panel);border:2px solid rgba(238,245,241,.2);color:var(--chalk);border-radius:10px;padding:8px 14px;font-size:20px;font-weight:800}
+.chip.sel{border-color:var(--yellow);color:var(--yellow)}
+
+/* criba */
+.sieve{display:grid;grid-template-columns:repeat(10,52px);gap:6px}
+.sieve div{height:44px;border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;transition:all .3s}
+.sieve .x{opacity:.25;text-decoration:line-through}
+.sieve .p{background:var(--mint);color:#16211C}
+.sieve .one{opacity:.35}
+
+/* tarjetas que giran */
+.flip{perspective:900px;height:150px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.flip .fa{background:var(--panel);border:2px solid rgba(159,224,196,.3)}
+.flip .fb{background:#3A4F46;border:2px solid var(--mint);transform:rotateY(180deg)}
+.flip .fa b{font-family:Caveat,cursive;font-size:40px;color:var(--mint)}
+.flip .fb p{font-size:20px}
+
+/* quiz */
+.q{display:none}.q.on{display:block}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.opt{background:var(--panel);border:2px solid rgba(238,245,241,.18);border-radius:12px;padding:14px 18px;font-size:22px;font-weight:700;color:var(--chalk);text-align:left}
+.opt.ok{border-color:var(--mint);background:rgba(95,191,153,.25)}
+.opt.bad{border-color:var(--coral);background:rgba(244,162,140,.18)}
+.fb{margin-top:16px;font-size:20px;min-height:60px}
+.qnav{display:flex;gap:8px;margin-top:6px}
+.qnav span{width:30px;height:30px;border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;cursor:pointer}
+.qnav span.cur{outline:2px solid var(--yellow)} .qnav span.ok{background:var(--mint2)} .qnav span.bad{background:#B66A57}
+
+table.ladder{border-collapse:collapse;font-size:22px;font-weight:800}
+table.ladder td{padding:4px 14px;text-align:center}
+table.ladder td.div{border-left:3px solid var(--mint);color:var(--yellow)}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 1 PORTADA -->
+<section class="slide" style="justify-content:center">
+  <div class="cover-eq" style="left:70px;top:40px">a + b = b + a</div>
+  <div class="cover-eq" style="right:90px;bottom:110px">mcm(4, 6) = 12</div>
+  <div class="cover-eq" style="right:120px;top:70px">√2 ≈ 1.4142…</div>
+  <div class="kicker">Matemáticas · Unidad 1 · Sesión 1</div>
+  <h1 style="margin:14px 0 10px">Números reales:<br>clasificación, suma y resta</h1>
+  <div class="chalk-line"></div>
+  <p class="dim">Guía CONAMAT, páginas 86 a 91</p>
+  <p class="note" style="margin-top:40px">Usa ← → (o los botones de abajo) para avanzar. La tecla F pone pantalla completa.</p>
+</section>
+
+<!-- 2 AGENDA -->
+<section class="slide">
+  <div class="kicker">Lo que veremos hoy</div>
+  <h2>Ruta de la clase</h2>
+  <div class="grid2" style="margin-top:10px">
+    <div class="card"><span class="pill">1</span><h3 style="margin-top:10px">Clasificación de los números reales</h3><p class="dim">Naturales, enteros, racionales e irracionales.</p></div>
+    <div class="card"><span class="pill">2</span><h3 style="margin-top:10px">Postulados de orden y propiedades</h3><p class="dim">Las reglas que siempre se cumplen con los reales.</p></div>
+    <div class="card"><span class="pill">3</span><h3 style="margin-top:10px">Suma y resta de enteros</h3><p class="dim">Leyes de signos y signos de agrupación.</p></div>
+    <div class="card"><span class="pill">4</span><h3 style="margin-top:10px">Suma y resta de fracciones</h3><p class="dim">MCD, mcm y común denominador.</p></div>
+  </div>
+  <p style="margin-top:26px">Al final: <span class="yellow">8 reactivos tipo examen</span> para practicar.</p>
+</section>
+
+<!-- 3 RECTA NUMÉRICA -->
+<section class="slide">
+  <div class="kicker">Parte 1 · ¿Qué es un número real?</div>
+  <h2>Todo número que cabe en la recta numérica</h2>
+  <p>Un número es <b class="mint">real</b> si se puede representar como un punto de la recta numérica. Pasa el cursor o da clic sobre cada punto.</p>
+  <svg id="rl" viewBox="0 0 1120 210" style="width:1120px;margin-top:24px"></svg>
+  <div class="card" id="rlInfo" style="margin-top:10px;min-height:70px"><p class="dim">Selecciona un punto de la recta.</p></div>
+</section>
+
+<!-- 4 ÁRBOL -->
+<section class="slide">
+  <div class="kicker">Parte 1 · Clasificación</div>
+  <h2>Cómo se clasifican los números reales</h2>
+  <div class="tree" id="tree">
+    <div class="br"><div class="node" data-k="R">Reales (ℝ)</div>
+      <div class="kids">
+        <div class="br"><div class="node" data-k="Q">Racionales (ℚ)</div>
+          <div class="kids">
+            <div class="br"><div class="node" data-k="Z">Enteros (ℤ)</div>
+              <div class="kids">
+                <div class="br"><div class="node" data-k="N">Naturales (ℕ)</div>
+                  <div class="kids"><div class="node" data-k="P">Primos</div><div class="node" data-k="CO">Compuestos</div></div></div>
+                <div class="node" data-k="C">Cero</div>
+                <div class="node" data-k="NEG">Negativos</div>
+              </div></div>
+            <div class="node" data-k="F">Fracciones comunes</div>
+          </div></div>
+        <div class="node" data-k="I">Irracionales (ℚ′)</div>
+      </div></div>
+  </div>
+  <div class="card" id="treeInfo" style="margin-top:14px"><p class="dim">Da clic en cada cuadro para ver su definición y ejemplos.</p></div>
+</section>
+
+<!-- 5 CLASIFICADOR -->
+<section class="slide">
+  <div class="kicker">Parte 1 · Practica</div>
+  <h2>¿A qué conjuntos pertenece?</h2>
+  <div style="display:flex;gap:40px">
+    <div class="sets" id="sets">
+      <div class="set" data-s="R" style="inset:0;border-color:var(--dim)">ℝ Reales</div>
+      <div class="set" data-s="Q" style="left:20px;top:44px;width:330px;height:336px;border-color:var(--mint)">ℚ Racionales</div>
+      <div class="set" data-s="Z" style="left:40px;top:90px;width:240px;height:270px;border-color:var(--blue)">ℤ Enteros</div>
+      <div class="set" data-s="N" style="left:60px;top:136px;width:180px;height:200px;border-color:var(--yellow)">ℕ Naturales</div>
+      <div class="set" data-s="I" style="left:370px;top:44px;width:170px;height:336px;border-color:var(--coral)">ℚ′ Irracionales</div>
+      <div id="dot" style="position:absolute;width:22px;height:22px;border-radius:50%;background:var(--yellow);box-shadow:0 0 18px var(--yellow);transition:all .45s ease;opacity:0"></div>
+    </div>
+    <div style="flex:1">
+      <p>Elige un número y observa en qué conjuntos queda:</p>
+      <div class="chips" id="numChips" style="margin:16px 0"></div>
+      <div class="card" id="setInfo" style="min-height:150px"><p class="dim">Selecciona un número.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 PRIMOS -->
+<section class="slide">
+  <div class="kicker">Parte 1 · Naturales</div>
+  <h2>Primos y compuestos</h2>
+  <div style="display:flex;gap:44px">
+    <div>
+      <div class="sieve" id="sieve"></div>
+    </div>
+    <div style="flex:1">
+      <div class="card" style="margin-bottom:14px"><h3 class="mint">Primo</h3><p>Tiene <b>solo dos divisores</b>: el 1 y él mismo.<br><span class="dim">2, 3, 5, 7, 11, 13, …</span></p></div>
+      <div class="card" style="margin-bottom:14px"><h3 class="coral">Compuesto</h3><p>Tiene <b>más de dos divisores</b>.<br><span class="dim">4, 6, 8, 9, 10, 12, …</span></p></div>
+      <p class="note" style="margin-bottom:10px">Criba de Eratóstenes: tacha los múltiplos de cada primo y lo que queda son primos.</p>
+      <button class="btn" id="sieveBtn">Tachar múltiplos de 2</button>
+      <button class="btn ghost" id="sieveReset">Reiniciar</button>
+      <p class="note" style="margin-top:12px">Ojo: el <b>1</b> no es primo ni compuesto, porque solo tiene un divisor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 RACIONALES -->
+<section class="slide">
+  <div class="kicker">Parte 1 · Racionales</div>
+  <h2>Fracciones propias e impropias</h2>
+  <p>Un número es <b class="mint">racional</b> si se puede escribir como <span class="fr math"><span>p</span><span>q</span></span> con p y q enteros y <b>q ≠ 0</b>.</p>
+  <div style="display:flex;gap:40px;margin-top:22px;align-items:flex-start">
+    <div class="card" style="width:420px">
+      <p>Numerador: <input type="range" id="fn" min="0" max="12" value="3" style="width:200px;vertical-align:middle"> <b id="fnv">3</b></p>
+      <p>Denominador: <input type="range" id="fd" min="1" max="8" value="4" style="width:180px;vertical-align:middle"> <b id="fdv">4</b></p>
+      <div id="fracBig" style="font-size:64px;text-align:center;margin-top:10px"></div>
+      <p id="fracType" style="text-align:center;font-weight:800"></p>
+    </div>
+    <div style="flex:1">
+      <div id="bars"></div>
+      <div class="grid2" style="margin-top:20px">
+        <div class="card"><h3 class="mint">Propia</h3><p>Vale <b>menos que 1</b>: numerador menor que el denominador.</p></div>
+        <div class="card"><h3 class="yellow">Impropia</h3><p>Vale <b>1 o más</b>: numerador mayor o igual que el denominador.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 IRRACIONALES -->
+<section class="slide">
+  <div class="kicker">Parte 1 · Irracionales</div>
+  <h2>Decimales que nunca se repiten</h2>
+  <p>Un número <b class="coral">irracional</b> tiene una parte decimal <b>infinita y sin periodo</b>, así que no se puede escribir como fracción.</p>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card"><h3 class="mint">Racional: el decimal se repite</h3>
+      <p class="math" style="font-size:26px"><span class="fr"><span>1</span><span>3</span></span> = 0.<span class="yellow">3333</span>…</p>
+      <p class="math" style="font-size:26px"><span class="fr"><span>5</span><span>11</span></span> = 0.<span class="yellow">454545</span>…</p>
+      <p class="math" style="font-size:26px"><span class="fr"><span>3</span><span>4</span></span> = 0.75 <span class="dim" style="font-size:18px">(termina)</span></p>
+    </div>
+    <div class="card"><h3 class="coral">Irracional: nunca se repite</h3>
+      <p class="math" style="font-size:26px">√2 = <span id="d1"></span></p>
+      <p class="math" style="font-size:26px">π = <span id="d2"></span></p>
+      <p class="math" style="font-size:26px">e = <span id="d3"></span></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:20px">Truco de examen: √9 = 3 y √16 = 4 son <b>racionales</b> (de hecho, naturales). Solo la raíz de un número que no es cuadrado perfecto, como √2 o √7, es irracional.</p>
+</section>
+
+<!-- 9 POSTULADOS DE ORDEN -->
+<section class="slide">
+  <div class="kicker">Parte 2 · Postulados de orden</div>
+  <h2>Comparar números reales</h2>
+  <div class="grid2">
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3 class="mint">Tricotomía</h3><p>Entre dos reales solo pasa una de tres: <b>a &gt; b</b>, <b>a &lt; b</b> o <b>a = b</b>.</p></div>
+      <div class="card" style="margin-bottom:12px"><h3 class="mint">Transitivo</h3><p>Si a &gt; b y b &gt; c, entonces <b>a &gt; c</b>.</p></div>
+      <div class="card"><h3 class="mint">Aditivo</h3><p>Si a &gt; b, entonces <b>a + c &gt; b + c</b>. Sumar no cambia el sentido.</p></div>
+    </div>
+    <div class="card hl">
+      <h3 class="yellow">Multiplicativo (¡cuidado!)</h3>
+      <p>Si a &gt; b y multiplicas por c:</p>
+      <p>c &gt; 0 → <b>ac &gt; bc</b> (se conserva)<br>c &lt; 0 → <b>ac &lt; bc</b> (se <span class="coral">invierte</span>)</p>
+      <p style="margin-top:12px">Prueba con a = 5, b = 2. Mueve c:</p>
+      <p><input type="range" id="cR" min="-5" max="5" value="3" style="width:260px;vertical-align:middle"> c = <b id="cV">3</b></p>
+      <div id="cOut" class="math" style="font-size:34px;margin-top:10px"></div>
+      <p id="cTxt" class="note"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 PROPIEDADES -->
+<section class="slide">
+  <div class="kicker">Parte 2 · Propiedades de los reales</div>
+  <h2>Seis propiedades (da clic para voltear)</h2>
+  <div class="grid3" id="flips"></div>
+  <p class="note" style="margin-top:16px">En el examen suelen darte una igualdad, por ejemplo 3(x + 4) = 3x + 12, y te preguntan qué propiedad se usó.</p>
+</section>
+
+<!-- 11 SUMA Y RESTA DE ENTEROS -->
+<section class="slide">
+  <div class="kicker">Parte 3 · Suma y resta de enteros</div>
+  <h2>Dos reglas de signos</h2>
+  <div class="grid2">
+    <div class="card"><h3 class="mint">Signos iguales: se suman</h3><p>Se conserva el signo.</p><p class="math">−5 − 2 − 11 = −18<br>7 + 3 + 9 = 19</p></div>
+    <div class="card"><h3 class="yellow">Signos diferentes: se restan</h3><p>Se pone el signo del que tiene mayor valor absoluto.</p><p class="math">−10 + 7 = −3<br>−9 + 15 = 6</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <p>Pruébalo en la recta: <input class="field" id="na" value="-6"> + <input class="field" id="nb" value="9"> <button class="btn" id="nGo">Mover</button> <span id="nRes" class="math yellow" style="font-size:26px;margin-left:16px"></span></p>
+    <svg id="nl" viewBox="0 0 1100 120" style="width:1080px;margin-top:6px"></svg>
+  </div>
+</section>
+
+<!-- 12 SIGNOS DE AGRUPACIÓN -->
+<section class="slide">
+  <div class="kicker">Parte 3 · Signos de agrupación</div>
+  <h2>Se eliminan de adentro hacia afuera</h2>
+  <div class="grid2">
+    <div>
+      <div class="grid2" style="gap:12px">
+        <div class="card" style="text-align:center"><p class="math" style="font-size:34px">( )</p><p>Paréntesis</p></div>
+        <div class="card" style="text-align:center"><p class="math" style="font-size:34px">[ ]</p><p>Corchetes</p></div>
+        <div class="card" style="text-align:center"><p class="math" style="font-size:34px">{ }</p><p>Llaves</p></div>
+        <div class="card" style="text-align:center"><p class="math" style="font-size:34px;text-decoration:overline">a+b</p><p>Vínculo</p></div>
+      </div>
+    </div>
+    <div class="card hl">
+      <h3 class="yellow">La regla</h3>
+      <p>1. Empieza por el signo de agrupación <b>más interno</b>.</p>
+      <p>2. Al quitarlo, <b>multiplica</b> cada término de adentro por el signo o número que tiene antes.</p>
+      <p>3. Un <b>menos</b> antes del paréntesis <b>cambia todos los signos</b> de adentro:</p>
+      <p class="math" style="font-size:28px;margin-top:8px">−(−2 + 5) = 2 − 5 = −3</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 EJEMPLO PASO A PASO -->
+<section class="slide">
+  <div class="kicker">Parte 3 · Ejemplo paso a paso</div>
+  <h2>Simplifica: 7 − {3 + 2[5 − (8 − 2)] − 4}</h2>
+  <div style="font-size:30px" class="math">
+    <p class="step"><span class="pill">Paso 1</span> Paréntesis: (8 − 2) = 6 → <span class="yellow">7 − {3 + 2[5 − 6] − 4}</span></p>
+    <p class="step" style="margin-top:12px"><span class="pill">Paso 2</span> Corchete: [5 − 6] = −1 → <span class="yellow">7 − {3 + 2(−1) − 4}</span></p>
+    <p class="step" style="margin-top:12px"><span class="pill">Paso 3</span> Multiplica: 2(−1) = −2 → <span class="yellow">7 − {3 − 2 − 4}</span></p>
+    <p class="step" style="margin-top:12px"><span class="pill">Paso 4</span> Llave: {3 − 2 − 4} = −3 → <span class="yellow">7 − (−3)</span></p>
+    <p class="step" style="margin-top:12px"><span class="pill">Paso 5</span> Menos por menos: 7 + 3 = <span class="mint" style="font-size:40px">10</span></p>
+  </div>
+  <p class="note" style="margin-top:auto">Presiona → o «Siguiente paso» para ir mostrando la solución.</p>
+  <div><button class="btn" data-next-step>Siguiente paso</button></div>
+</section>
+
+<!-- 14 MCD y mcm -->
+<section class="slide">
+  <div class="kicker">Parte 4 · Antes de sumar fracciones</div>
+  <h2>MCD y mcm</h2>
+  <div class="grid2">
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3 class="mint">MCD · Máximo común divisor</h3><p>El número <b>más grande</b> que divide a todos. Divides solo entre primos que les sirvan <b>a todos a la vez</b>.</p></div>
+      <div class="card"><h3 class="yellow">mcm · Mínimo común múltiplo</h3><p>El número <b>más chico</b> que es múltiplo de todos. Divides entre primos hasta que <b>todos lleguen a 1</b>.</p></div>
+      <p style="margin-top:14px">Números: <input class="field" id="m1" value="24"> <input class="field" id="m2" value="36"> <input class="field" id="m3" value="60"></p>
+      <p style="margin-top:10px"><button class="btn" id="bMCD">Calcular MCD</button> <button class="btn ghost" id="bMCM">Calcular mcm</button></p>
+    </div>
+    <div class="card" id="ladderBox" style="display:flex;flex-direction:column;align-items:center;justify-content:center"><p class="dim">Elige MCD o mcm.</p></div>
+  </div>
+</section>
+
+<!-- 15 FRACCIONES -->
+<section class="slide">
+  <div class="kicker">Parte 4 · Suma y resta de fracciones</div>
+  <h2>Con el común denominador</h2>
+  <div class="grid2">
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3 class="mint">Denominadores iguales</h3><p>Se suman o restan los numeradores y se deja el denominador.</p>
+        <p class="math" style="font-size:26px"><span class="fr"><span>2</span><span>7</span></span> + <span class="fr"><span>8</span><span>7</span></span> − <span class="fr"><span>3</span><span>7</span></span> = <span class="fr"><span>2 + 8 − 3</span><span>7</span></span> = <span class="fr"><span>7</span><span>7</span></span> = 1</p></div>
+      <div class="card"><h3 class="yellow">Denominadores diferentes</h3><p>1. Saca el mcm de los denominadores.<br>2. Divídelo entre cada denominador y multiplica por su numerador.<br>3. Suma o resta los resultados y simplifica.</p></div>
+    </div>
+    <div class="card hl">
+      <h3>Calculadora paso a paso</h3>
+      <p class="math" style="font-size:22px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="fr"><span><input class="field" id="a1" value="3" style="width:60px"></span><span><input class="field" id="b1" value="4" style="width:60px"></span></span>
+        <select id="op" class="field" style="width:56px"><option>+</option><option>−</option></select>
+        <span class="fr"><span><input class="field" id="a2" value="5" style="width:60px"></span><span><input class="field" id="b2" value="6" style="width:60px"></span></span>
+        <button class="btn" id="fGo">Resolver</button>
+      </p>
+      <div id="fSteps" style="margin-top:14px;font-size:22px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 PRÁCTICA -->
+<section class="slide">
+  <div class="kicker">Práctica tipo examen</div>
+  <h2 style="margin-bottom:6px">Reactivos</h2>
+  <div class="qnav" id="qnav"></div>
+  <div id="quiz" style="margin-top:18px"></div>
+</section>
+
+<!-- 17 CIERRE -->
+<section class="slide">
+  <div class="kicker">Cierre</div>
+  <h2>Lo que hay que llevarse hoy</h2>
+  <div class="grid2">
+    <div class="card"><p>✔ ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ, y los irracionales completan a los reales.</p><p>✔ El 1 no es primo; √9 sí es racional.</p><p>✔ Multiplicar una desigualdad por un negativo la invierte.</p></div>
+    <div class="card"><p>✔ Signos iguales se suman; signos diferentes se restan.</p><p>✔ Los signos de agrupación se quitan de adentro hacia afuera.</p><p>✔ Para sumar fracciones: mcm de los denominadores.</p></div>
+  </div>
+  <div class="card hl" style="margin-top:20px"><h3 class="yellow">Tarea</h3><p>Resolver los reactivos 1 a 5 del ejercicio 1 de la unidad (guía, págs. 89 a 91) y anotar las dudas para la siguiente clase: <b>multiplicación y división de números reales</b>.</p></div>
+</section>
+
+<div id="bar">
+  <a id="home" href="../" title="Volver a Matemáticas" style="display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);color:#EEF5F1;width:38px;height:38px;border-radius:10px;font-size:18px;text-decoration:none">⌂</a>
+  <button id="prev" title="Anterior">←</button>
+  <button id="next" title="Siguiente">→</button>
+  <div id="count"></div>
+  <div id="progress"><i></i></div>
+  <div id="stepHint"></div>
+  <button id="fs" title="Pantalla completa">⛶</button>
+</div>
+</div></div>
+
+<script>
+/* ================= navegación ================= */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1300,innerHeight/740);stage.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+function hidden(){return [...slides[cur].querySelectorAll('.step:not(.shown)')]}
+function show(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('count').textContent=`${cur+1} / ${slides.length}`;
+  document.querySelector('#progress i').style.width=((cur+1)/slides.length*100)+'%';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}hint();
+}
+function hint(){const h=hidden().length;document.getElementById('stepHint').textContent=h?`${h} paso(s) por mostrar`:''}
+function next(){const h=hidden();if(h.length){h[0].classList.add('shown');hint()}else show(cur+1)}
+function prev(){show(cur-1)}
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+document.querySelectorAll('[data-next-step]').forEach(b=>b.onclick=()=>{const h=hidden();if(h.length){h[0].classList.add('shown');hint()}});
+document.getElementById('fs').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  else if(e.key==='f'||e.key==='F')document.getElementById('fs').click();
+});
+let start=NaN;try{start=parseInt(location.hash.slice(1))}catch(e){}show(isNaN(start)?0:start-1);
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
+const neg=x=>String(x).replace('-','−');
+
+/* ================= 3 recta numérica ================= */
+(function(){
+  const svg=document.getElementById('rl'),X=v=>560+v*130;
+  let h=`<line x1="20" y1="110" x2="1100" y2="110" stroke="#EEF5F1" stroke-width="3"/>
+  <polygon points="1100,110 1088,103 1088,117" fill="#EEF5F1"/><polygon points="20,110 32,103 32,117" fill="#EEF5F1"/>`;
+  for(let i=-4;i<=4;i++)h+=`<line x1="${X(i)}" y1="100" x2="${X(i)}" y2="120" stroke="#EEF5F1" stroke-width="2"/><text x="${X(i)}" y="148" fill="#B9C9C1" font-size="20" text-anchor="middle" font-weight="700">${neg(i)}</text>`;
+  const pts=[[-3,'−3','#9CC9F2','Entero negativo. Pertenece a ℤ, ℚ y ℝ.'],[-0.5,'−½','#9FE0C4','Fracción: −1/2 = −0.5. Es racional (ℚ) y real.'],[0,'0','#F6D776','El cero es entero: está en ℤ, ℚ y ℝ, pero no es natural.'],[Math.SQRT2,'√2','#F4A28C','√2 = 1.41421356… decimales infinitos sin periodo: es irracional.'],[Math.PI,'π','#F4A28C','π = 3.14159265… también es irracional.'],[2.5,'5/2','#9FE0C4','5/2 = 2.5, fracción impropia: racional.']];
+  pts.forEach((p,i)=>{h+=`<g class="pt" data-i="${i}" style="cursor:pointer"><circle cx="${X(p[0])}" cy="110" r="11" fill="${p[2]}"/><text x="${X(p[0])}" y="${i%2?62:78}" fill="${p[2]}" font-size="30" text-anchor="middle" font-family="Caveat" font-weight="700">${p[1]}</text></g>`});
+  svg.innerHTML=h;
+  svg.querySelectorAll('.pt').forEach(g=>{const f=()=>{const p=pts[g.dataset.i];document.getElementById('rlInfo').innerHTML=`<p><b style="color:${p[2]};font-size:28px">${p[1]}</b> → ${p[3]}</p>`};g.onmouseenter=f;g.onclick=f});
+})();
+
+/* ================= 4 árbol ================= */
+(function(){
+  const I={R:['Reales (ℝ)','Todos los números que se representan en la recta numérica. Se dividen en racionales e irracionales.'],
+  Q:['Racionales (ℚ)','Se escriben como p/q con p y q enteros y q ≠ 0. Incluye a los enteros y a las fracciones comunes. Su decimal termina o se repite.'],
+  I:['Irracionales (ℚ′)','Su parte decimal es infinita y sin periodo, así que no se pueden escribir como fracción. Ejemplos: √2, √3, π, e.'],
+  Z:['Enteros (ℤ)','Positivos, negativos y el cero: {…, −3, −2, −1, 0, 1, 2, 3, …}.'],
+  F:['Fracciones comunes','Números de la forma p/q que no son enteros: 3/5, −7/2, 1/4. Pueden ser propias (menores que 1) o impropias (1 o más).'],
+  N:['Naturales (ℕ)','Los que usamos para contar: ℕ = {1, 2, 3, 4, …}. El cero no es natural.'],
+  C:['Cero','No es positivo ni negativo. Es entero, pero no es natural.'],
+  NEG:['Enteros negativos','{…, −3, −2, −1}. Son enteros, pero no naturales.'],
+  P:['Primos','Naturales con exactamente dos divisores, el 1 y él mismo: 2, 3, 5, 7, 11, 13, … El 2 es el único primo par.'],
+  CO:['Compuestos','Naturales con más de dos divisores: 4, 6, 8, 9, 10, 12, …']};
+  document.querySelectorAll('#tree .node').forEach(n=>n.onclick=()=>{
+    document.querySelectorAll('#tree .node').forEach(m=>m.classList.remove('sel'));n.classList.add('sel');
+    const [t,d]=I[n.dataset.k];document.getElementById('treeInfo').innerHTML=`<h3 class="yellow">${t}</h3><p>${d}</p>`});
+})();
+
+/* ================= 5 clasificador ================= */
+(function(){
+  const nums=[['7',['R','Q','Z','N'],'Natural y además primo (solo se divide entre 1 y 7).',[150,300]],
+  ['12',['R','Q','Z','N'],'Natural y compuesto: sus divisores son 1, 2, 3, 4, 6 y 12.',[190,270]],
+  ['0',['R','Q','Z'],'Entero, pero no natural.',[250,320]],
+  ['−4',['R','Q','Z'],'Entero negativo: no es natural.',[240,110]],
+  ['3/5',['R','Q'],'Racional: fracción propia, vale menos que 1.',[300,80]],
+  ['−2.5',['R','Q'],'Racional: −2.5 = −5/2.',[315,330]],
+  ['0.333…',['R','Q'],'Racional: el 3 se repite, y 0.333… = 1/3.',[300,200]],
+  ['√9',['R','Q','Z','N'],'¡Truco! √9 = 3, que es natural.',[110,230]],
+  ['√2',['R','I'],'Irracional: 1.41421356… sin periodo.',[440,150]],
+  ['π',['R','I'],'Irracional: 3.14159265… sin periodo.',[440,280]]];
+  const box=document.getElementById('numChips'),dot=document.getElementById('dot');
+  const nm={R:'Reales',Q:'Racionales',Z:'Enteros',N:'Naturales',I:'Irracionales'};
+  nums.forEach(n=>{const b=document.createElement('button');b.className='chip';b.textContent=n[0];box.appendChild(b);
+    b.onclick=()=>{box.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
+      document.querySelectorAll('#sets .set').forEach(s=>s.classList.toggle('on',n[1].includes(s.dataset.s)));
+      dot.style.opacity=1;dot.style.left=n[3][0]+'px';dot.style.top=n[3][1]+'px';
+      document.getElementById('setInfo').innerHTML=`<p style="font-size:30px;font-weight:800" class="yellow">${n[0]}</p><p>Pertenece a: <b>${n[1].map(x=>nm[x]).join(', ')}</b>.</p><p class="dim">${n[2]}</p>`}});
+})();
+
+/* ================= 6 criba ================= */
+(function(){
+  const g=document.getElementById('sieve'),btn=document.getElementById('sieveBtn');
+  const ps=[2,3,5,7];let k=0;
+  function build(){g.innerHTML='';for(let i=1;i<=60;i++){const d=document.createElement('div');d.textContent=i;d.id='s'+i;if(i===1)d.className='one';g.appendChild(d)}k=0;btn.textContent='Tachar múltiplos de 2';btn.disabled=false}
+  build();
+  btn.onclick=()=>{if(k<ps.length){const p=ps[k];document.getElementById('s'+p).classList.add('p');for(let m=p*2;m<=60;m+=p)document.getElementById('s'+m).classList.add('x');k++;
+      btn.textContent=k<ps.length?`Tachar múltiplos de ${ps[k]}`:'Marcar los primos que quedan'}
+    else{for(let i=2;i<=60;i++){const d=document.getElementById('s'+i);if(!d.classList.contains('x'))d.classList.add('p')}btn.textContent='¡Listo! 17 primos';btn.disabled=true}};
+  document.getElementById('sieveReset').onclick=build;
+})();
+
+/* ================= 7 fracciones propias ================= */
+(function(){
+  const n=document.getElementById('fn'),d=document.getElementById('fd');
+  function draw(){const a=+n.value,b=+d.value;document.getElementById('fnv').textContent=a;document.getElementById('fdv').textContent=b;
+    document.getElementById('fracBig').innerHTML=`<span class="math">${fr(a,b)}</span> <span style="font-size:32px" class="dim">= ${(a/b).toFixed(3).replace(/\.?0+$/,'')}</span>`;
+    const t=document.getElementById('fracType');
+    if(a<b){t.textContent='Fracción propia (menor que 1)';t.className='mint'}else{t.textContent='Fracción impropia (1 o más)';t.className='yellow'}
+    let h='';const wholes=Math.max(1,Math.ceil(a/b));
+    for(let w=0;w<wholes;w++){h+=`<div style="display:flex;gap:4px;margin-bottom:8px">`;for(let j=0;j<b;j++){const filled=w*b+j<a;h+=`<div style="flex:1;height:38px;border-radius:6px;border:2px solid #9FE0C4;background:${filled?(a<b?'#5FBF99':'#E5C35A'):'transparent'}"></div>`}h+='</div>'}
+    document.getElementById('bars').innerHTML=`<p class="note" style="margin-bottom:8px">Cada barra es un entero partido en ${b} partes; se colorean ${a}.</p>`+h}
+  n.oninput=d.oninput=draw;draw();
+})();
+
+/* ================= 8 decimales ================= */
+(function(){
+  const D=[['d1','1.41421356237309504880168872420969807856967'],['d2','3.14159265358979323846264338327950288419716'],['d3','2.71828182845904523536028747135266249775724']];
+  let i=6;setInterval(()=>{if(!slides[7].classList.contains('active'))return;i=i>=40?6:i+1;D.forEach(([id,s])=>document.getElementById(id).innerHTML=s.slice(0,i)+'<span class="dim">…</span>')},180);
+  D.forEach(([id,s])=>document.getElementById(id).textContent=s.slice(0,6)+'…');
+})();
+
+/* ================= 9 multiplicativo ================= */
+(function(){
+  const r=document.getElementById('cR');
+  function up(){const c=+r.value;document.getElementById('cV').textContent=neg(c);const A=5*c,B=2*c;const s=A>B?'>':A<B?'<':'=';
+    document.getElementById('cOut').innerHTML=`5(${neg(c)}) <span class="${s==='>'?'mint':s==='<'?'coral':'yellow'}">${s}</span> 2(${neg(c)}) → ${neg(A)} ${s} ${neg(B)}`;
+    document.getElementById('cTxt').textContent=c>0?'c es positivo: la desigualdad se conserva.':c<0?'c es negativo: la desigualdad se invierte.':'Con c = 0 ambos lados valen 0.'}
+  r.oninput=up;up();
+})();
+
+/* ================= 10 propiedades ================= */
+(function(){
+  const P=[['Cerradura','Sumar o multiplicar dos reales da otro real.<br><b>a + b ∈ ℝ, a·b ∈ ℝ</b>'],
+  ['Conmutativa','El orden no altera el resultado.<br><b>a + b = b + a<br>a·b = b·a</b>'],
+  ['Asociativa','Puedes agrupar como quieras.<br><b>a + (b + c) = (a + b) + c</b>'],
+  ['Distributiva','Multiplicas a cada término de adentro.<br><b>a(b + c) = ab + ac</b>'],
+  ['Neutro','No cambia el número.<br><b>a + 0 = a<br>a·1 = a</b>'],
+  ['Inverso','Te regresa al neutro.<br><b>a + (−a) = 0<br>a·(1/a) = 1, a ≠ 0</b>']];
+  const g=document.getElementById('flips');
+  P.forEach(([t,d])=>{const f=document.createElement('div');f.className='flip';f.innerHTML=`<div class="in"><div class="fa"><b>${t}</b><span class="note">clic para ver</span></div><div class="fb"><p>${d}</p></div></div>`;f.onclick=()=>f.classList.toggle('f');g.appendChild(f)});
+})();
+
+/* ================= 11 recta para sumar ================= */
+(function(){
+  const svg=document.getElementById('nl'),X=v=>550+v*25;
+  function base(){let h=`<line x1="20" y1="80" x2="1080" y2="80" stroke="#EEF5F1" stroke-width="2"/>`;
+    for(let i=-20;i<=20;i++)h+=`<line x1="${X(i)}" y1="${i%5?74:68}" x2="${X(i)}" y2="${i%5?86:92}" stroke="#EEF5F1" stroke-width="${i?1.5:3}"/>`+(i%5===0?`<text x="${X(i)}" y="112" fill="#B9C9C1" font-size="16" text-anchor="middle" font-weight="700">${neg(i)}</text>`:'');return h}
+  function arc(a,b,col,y){const x1=X(a),x2=X(b),mid=(x1+x2)/2,hgt=Math.min(60,Math.abs(x2-x1)/2+10);
+    return `<path d="M${x1} 80 Q${mid} ${80-hgt*1.3} ${x2} 80" stroke="${col}" stroke-width="3" fill="none" stroke-dasharray="1000" stroke-dashoffset="1000"><animate attributeName="stroke-dashoffset" from="1000" to="0" dur="0.9s" begin="${y}s" fill="freeze"/></path>`}
+  function go(){const a=parseInt(document.getElementById('na').value.replace('−','-')),b=parseInt(document.getElementById('nb').value.replace('−','-'));
+    if(isNaN(a)||isNaN(b)||Math.abs(a)>10||Math.abs(b)>10){document.getElementById('nRes').textContent='Usa enteros entre −10 y 10';return}
+    const s=a+b;svg.innerHTML=base()+arc(0,a,'#9CC9F2',0)+arc(a,s,'#F6D776',0.9)+`<circle cx="${X(s)}" cy="80" r="8" fill="#9FE0C4"><animate attributeName="opacity" from="0" to="1" dur=".3s" begin="1.7s" fill="freeze"/></circle>`;
+    const rule=(a>=0)===(b>=0)?'signos iguales: se suman':'signos diferentes: se restan';
+    document.getElementById('nRes').textContent=`${neg(a)} + (${neg(b)}) = ${neg(s)}  (${rule})`}
+  document.getElementById('nGo').onclick=go;svg.innerHTML=base();setTimeout(go,50);
+})();
+
+/* ================= 14 MCD / mcm ================= */
+(function(){
+  const primes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47];
+  function vals(){return ['m1','m2','m3'].map(i=>parseInt(document.getElementById(i).value)).filter(v=>v>0&&v<=1000)}
+  function render(rows,divs,title,res,formula){let h=`<h3 class="yellow">${title}</h3><table class="ladder">`;
+    rows.forEach((r,i)=>{h+='<tr>'+r.map(v=>`<td>${v}</td>`).join('')+(divs[i]?`<td class="div">${divs[i]}</td>`:'<td></td>')+'</tr>'});
+    h+=`</table><p style="margin-top:12px">${formula}</p><p class="mint" style="font-size:30px;font-weight:800">${res}</p>`;document.getElementById('ladderBox').innerHTML=h}
+  document.getElementById('bMCD').onclick=()=>{let v=vals();if(v.length<2)return;const rows=[v.slice()],divs=[];let prod=1;
+    let found=true;while(found){found=false;for(const p of primes){if(v.every(x=>x%p===0)){divs.push(p);prod*=p;v=v.map(x=>x/p);rows.push(v.slice());found=true;break}}}
+    render(rows,divs,'MCD: primos que dividen a todos',`MCD = ${prod}`,divs.length?`Multiplica la columna: ${divs.join(' × ')} = ${prod}`:'No comparten ningún primo: MCD = 1')};
+  document.getElementById('bMCM').onclick=()=>{let v=vals();if(v.length<2)return;const rows=[v.slice()],divs=[];let prod=1;
+    while(v.some(x=>x>1)){const p=primes.find(p=>v.some(x=>x%p===0))||Math.min(...v.filter(x=>x>1));divs.push(p);prod*=p;v=v.map(x=>x%p===0?x/p:x);rows.push(v.slice())}
+    render(rows,divs,'mcm: hasta que todos lleguen a 1',`mcm = ${prod}`,`Multiplica la columna: ${divs.join(' × ')} = ${prod}`)};
+})();
+
+/* ================= 15 fracciones ================= */
+(function(){
+  document.getElementById('fGo').onclick=()=>{
+    const g=id=>parseInt(document.getElementById(id).value.replace('−','-'));
+    const a=g('a1'),b=g('b1'),c=g('a2'),d=g('b2'),minus=document.getElementById('op').value==='−';
+    const out=document.getElementById('fSteps');
+    if([a,b,c,d].some(isNaN)||b===0||d===0){out.innerHTML='<p class="coral">Revisa los números: el denominador no puede ser 0.</p>';return}
+    const m=lcm(b,d),x=m/b*a,y=m/d*c,n=minus?x-y:x+y,k=gcd(n,m)||1,sg=minus?'−':'+';
+    let h=`<p class="step shown"><span class="pill">1</span> mcm(${b}, ${d}) = <b class="yellow">${m}</b></p>`;
+    h+=`<p class="step shown" style="margin-top:8px"><span class="pill">2</span> ${m} ÷ ${b} × ${neg(a)} = ${neg(x)} &nbsp;·&nbsp; ${m} ÷ ${d} × ${neg(c)} = ${neg(y)}</p>`;
+    h+=`<p class="math" style="margin-top:8px"><span class="pill">3</span> ${fr(`${neg(x)} ${sg} ${neg(y)}`,m)} = ${fr(neg(n),m)}</p>`;
+    h+= k>1?`<p class="math" style="margin-top:8px"><span class="pill">4</span> Simplifica entre ${k}: <span class="mint" style="font-size:30px">${m/k===1?neg(n/k):fr(neg(n/k),m/k)}</span></p>`:`<p style="margin-top:8px"><span class="pill">4</span> Ya no se puede simplificar: <span class="mint" style="font-size:30px">${fr(neg(n),m)}</span></p>`;
+    out.innerHTML=h};
+  document.getElementById('fGo').click();
+})();
+
+/* ================= 16 quiz ================= */
+(function(){
+  const Q=[
+  ['¿Cuál de los siguientes números es irracional?',['0.25','√16','√7','5/3'],2,'√7 = 2.6457… no termina ni se repite. √16 = 4 es natural; 0.25 = 1/4 y 5/3 son racionales.'],
+  ['El resultado de −8 + 3 − 6 + 10 es:',['−1','1','−27','27'],0,'Junta los negativos: −8 − 6 = −14. Junta los positivos: 3 + 10 = 13. Signos diferentes se restan: −14 + 13 = −1.'],
+  ['Al simplificar 4 − [2 − (5 − 9)] se obtiene:',['2','−2','10','−6'],1,'Paréntesis: 5 − 9 = −4. Corchete: 2 − (−4) = 2 + 4 = 6. Al final: 4 − 6 = −2.'],
+  ['El mcm de 8, 12 y 18 es:',['72','144','36','4'],0,'8 = 2³, 12 = 2²·3, 18 = 2·3². Se toman las potencias mayores: 2³·3² = 8·9 = 72.'],
+  ['El MCD de 36, 48 y 60 es:',['6','24','12','4'],2,'Los tres se dividen entre 2, otra vez entre 2 y luego entre 3: 2·2·3 = 12. Después quedan 3, 4 y 5, que ya no comparten primos.'],
+  ['El resultado de 2/3 + 3/4 − 5/6 es:',['0','7/12','1/12','5/12'],1,'mcm(3, 4, 6) = 12. 2/3 = 8/12, 3/4 = 9/12, 5/6 = 10/12. Entonces 8 + 9 − 10 = 7, y queda 7/12.'],
+  ['¿Qué propiedad se usa en 3(x + 4) = 3x + 12?',['Conmutativa','Asociativa','Distributiva','Neutro'],2,'El 3 se multiplica por cada término del paréntesis: a(b + c) = ab + ac. Es la distributiva.'],
+  ['Si a > b y c es un número negativo, entonces:',['ac > bc','ac < bc','ac = bc','a + c < b + c'],1,'Al multiplicar una desigualdad por un número negativo, el sentido se invierte: ac < bc.']];
+  const box=document.getElementById('quiz'),nav=document.getElementById('qnav');let qi=0;const st=Q.map(()=>null);
+  function render(){nav.innerHTML=Q.map((_,i)=>`<span class="${i===qi?'cur ':''}${st[i]===true?'ok':st[i]===false?'bad':''}" data-i="${i}">${i+1}</span>`).join('');
+    nav.querySelectorAll('span').forEach(s=>s.onclick=()=>{qi=+s.dataset.i;render()});
+    const [t,o,ok,ex]=Q[qi];
+    box.innerHTML=`<p style="font-size:28px;font-weight:800">${qi+1}. ${t}</p><div class="opts">${o.map((x,i)=>`<button class="opt" data-i="${i}"><b class="mint">${'abcd'[i]})</b> ${x}</button>`).join('')}</div><div class="fb" id="qfb"></div>
+    <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" id="qp">← Anterior</button><button class="btn" id="qn">Siguiente →</button><span class="note" style="margin-left:auto;align-self:center">Aciertos: ${st.filter(x=>x===true).length} / ${Q.length}</span></div>`;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===ok)x.classList.add('ok')});
+      if(i!==ok)b.classList.add('bad');if(st[qi]===null)st[qi]=i===ok;
+      document.getElementById('qfb').innerHTML=`<b class="${i===ok?'mint':'coral'}">${i===ok?'¡Correcto!':'Casi.'}</b> ${ex}`;
+      nav.innerHTML='';render2()});
+    document.getElementById('qp').onclick=()=>{qi=Math.max(0,qi-1);render()};document.getElementById('qn').onclick=()=>{qi=Math.min(Q.length-1,qi+1);render()}}
+  function render2(){nav.innerHTML=Q.map((_,i)=>`<span class="${i===qi?'cur ':''}${st[i]===true?'ok':st[i]===false?'bad':''}" data-i="${i}">${i+1}</span>`).join('');nav.querySelectorAll('span').forEach(s=>s.onclick=()=>{qi=+s.dataset.i;render()});
+    box.querySelector('.note').textContent=`Aciertos: ${st.filter(x=>x===true).length} / ${Q.length}`}
+  render();
+})();
+</script>
+</body>
+</html>

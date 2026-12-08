@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Física · Sesión 1 · Conceptos básicos de física</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#27342E; --bg2:#1E2924; --panel:#30403A; --line:rgba(238,245,241,.06);
+  --chalk:#EEF5F1; --dim:#B9C9C1; --mint:#9CC9F2; --mint2:#5FBF99;
+  --yellow:#F6D776; --coral:#F4A28C; --blue:#9FE0C4; --lilac:#C9B6F2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg2);color:var(--chalk);font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+
+/* ---------- escenario 16:9 que se escala ---------- */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;flex:none;transform-origin:center center;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:40px 40px;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#stage::before,#stage::after{content:"";position:absolute;border-radius:50%;background:rgba(0,0,0,.18);pointer-events:none}
+#stage::before{width:420px;height:300px;left:-160px;top:-170px}
+#stage::after{width:520px;height:360px;right:-200px;bottom:-220px}
+
+.slide{position:absolute;inset:0;padding:56px 80px 84px;display:none;flex-direction:column;z-index:1}
+.slide.active{display:flex;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.kicker{font-family:Caveat,cursive;font-size:30px;color:var(--mint);line-height:1}
+h1{font-family:Caveat,cursive;font-weight:700;font-size:96px;line-height:.95}
+h2{font-family:Caveat,cursive;font-weight:700;font-size:62px;line-height:1;margin:4px 0 18px}
+h3{font-size:22px;font-weight:800;margin-bottom:6px}
+p,li{font-size:22px;line-height:1.45}
+.dim{color:var(--dim)}
+.mint{color:var(--mint)} .yellow{color:var(--yellow)} .coral{color:var(--coral)} .blue{color:var(--blue)} .lilac{color:var(--lilac)}
+.chalk-line{height:3px;width:120px;background:var(--mint);border-radius:3px;margin:10px 0 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:rgba(48,64,58,.85);border:2px solid rgba(159,224,196,.18);border-radius:16px;padding:18px 20px}
+.card.hl{border-color:var(--mint)}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(159,224,196,.16);color:var(--mint);font-weight:700;font-size:16px}
+.math{font-family:"Nunito",sans-serif;font-weight:700;letter-spacing:.5px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.05}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.fr>span:last-child{padding:0 4px}
+.btn{background:var(--mint);color:#16211C;border:none;border-radius:10px;padding:9px 18px;font-weight:800;font-size:18px}
+.btn.ghost{background:transparent;color:var(--mint);border:2px solid var(--mint)}
+.btn:hover{filter:brightness(1.08)}
+.field{background:#1E2924;border:2px solid rgba(159,224,196,.35);color:var(--chalk);border-radius:10px;padding:8px 10px;font-size:20px;font-weight:700;width:90px;text-align:center}
+.step{opacity:0;transform:translateY(6px);transition:all .35s ease}
+.step.shown{opacity:1;transform:none}
+.note{font-size:17px;color:var(--dim)}
+
+/* barra inferior */
+#bar{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;gap:14px;padding:0 26px;z-index:5;background:linear-gradient(transparent,rgba(0,0,0,.25))}
+#progress{flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden}
+#progress i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+#bar button{background:rgba(255,255,255,.08);border:none;color:var(--chalk);width:38px;height:38px;border-radius:10px;font-size:18px}
+#bar button:hover{background:rgba(159,224,196,.25)}
+#count{font-weight:800;font-size:16px;color:var(--dim);min-width:64px;text-align:center}
+#stepHint{font-size:14px;color:var(--yellow);min-width:150px;text-align:right}
+
+/* portada */
+.cover-eq{position:absolute;font-family:Caveat,cursive;color:rgba(238,245,241,.55);font-size:40px}
+
+/* árbol de clasificación */
+.tree{margin-top:2px}.br{display:flex;align-items:center;gap:14px}.kids{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-left:3px solid var(--mint);border-radius:14px;padding:6px 0 6px 16px}
+.node{background:var(--panel);border:2px solid rgba(159,224,196,.3);border-radius:12px;padding:6px 14px;font-weight:800;font-size:18px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.node:hover,.node.sel{border-color:var(--yellow);color:var(--yellow);transform:translateY(-2px)}
+.row{display:flex;justify-content:center;gap:16px}
+#treeInfo{min-height:96px}
+
+/* conjuntos anidados */
+.sets{position:relative;width:560px;height:400px}
+.set{position:absolute;border:3px solid;border-radius:26px;transition:all .3s;padding:8px 14px;font-weight:800;font-size:18px}
+.set.on{box-shadow:0 0 0 4px rgba(246,215,118,.35) inset;background:rgba(246,215,118,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--panel);border:2px solid rgba(238,245,241,.2);color:var(--chalk);border-radius:10px;padding:8px 14px;font-size:20px;font-weight:800}
+.chip.sel{border-color:var(--yellow);color:var(--yellow)}
+
+/* criba */
+.sieve{display:grid;grid-template-columns:repeat(10,52px);gap:6px}
+.sieve div{height:44px;border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;transition:all .3s}
+.sieve .x{opacity:.25;text-decoration:line-through}
+.sieve .p{background:var(--mint);color:#16211C}
+.sieve .one{opacity:.35}
+
+/* tarjetas que giran */
+.flip{perspective:900px;height:150px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.flip .fa{background:var(--panel);border:2px solid rgba(159,224,196,.3)}
+.flip .fb{background:#3A4F46;border:2px solid var(--mint);transform:rotateY(180deg)}
+.flip .fa b{font-family:Caveat,cursive;font-size:40px;color:var(--mint)}
+.flip .fb p{font-size:20px}
+
+/* quiz */
+.q{display:none}.q.on{display:block}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.opt{background:var(--panel);border:2px solid rgba(238,245,241,.18);border-radius:12px;padding:14px 18px;font-size:22px;font-weight:700;color:var(--chalk);text-align:left}
+.opt.ok{border-color:var(--mint);background:rgba(95,191,153,.25)}
+.opt.bad{border-color:var(--coral);background:rgba(244,162,140,.18)}
+.fb{margin-top:16px;font-size:20px;min-height:60px}
+.qnav{display:flex;gap:8px;margin-top:6px}
+.qnav span{width:30px;height:30px;border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;cursor:pointer}
+.qnav span.cur{outline:2px solid var(--yellow)} .qnav span.ok{background:var(--mint2)} .qnav span.bad{background:#B66A57}
+
+table.ladder{border-collapse:collapse;font-size:22px;font-weight:800}
+table.ladder td{padding:4px 14px;text-align:center}
+table.ladder td.div{border-left:3px solid var(--mint);color:var(--yellow)}
+
+.tree{margin-top:2px}.br{display:flex;align-items:center;gap:14px}.kids{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-left:3px solid var(--mint);border-radius:14px;padding:6px 0 6px 16px}
+.node{background:var(--panel);border:2px solid rgba(156,201,242,.3);border-radius:12px;padding:6px 14px;font-weight:800;font-size:18px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.node:hover,.node.sel{border-color:var(--yellow);color:var(--yellow)}
+.anim-fall{animation:fall 1.6s cubic-bezier(.55,0,1,.45) infinite}
+@keyframes fall{0%{transform:translateY(0)}85%,100%{transform:translateY(126px)}}
+.anim-car{animation:car 3s linear infinite}
+@keyframes car{from{transform:translateX(-60px)}to{transform:translateX(210px)}}
+.anim-b1{animation:b1 2.4s ease-in-out infinite}.anim-b2{animation:b2 2.4s ease-in-out infinite}
+@keyframes b1{0%{transform:translateX(0)}45%{transform:translateX(52px)}100%{transform:translateX(0)}}
+@keyframes b2{0%{transform:translateX(0)}45%{transform:translateX(-52px)}100%{transform:translateX(0)}}
+.anim-orbit{animation:orbit 5s linear infinite;transform-box:view-box}
+@keyframes orbit{to{transform:rotate(-360deg)}}
+.chip{cursor:pointer}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<!-- 1 PORTADA -->
+<section class="slide" style="justify-content:center">
+  <div class="cover-eq" style="left:70px;top:40px">v = d / t</div>
+  <div class="cover-eq" style="right:90px;bottom:110px">F = m · a</div>
+  <div class="cover-eq" style="right:120px;top:70px">→ vector</div>
+  <div class="kicker">Física · Unidad 1 · Cinemática · Sesión 1</div>
+  <h1 style="margin:14px 0 10px">Conceptos básicos<br>de física</h1>
+  <div class="chalk-line"></div>
+  <p class="dim">Guía CONAMAT, páginas 337 y 338</p>
+  <p class="note" style="margin-top:40px">Usa ← → (o los botones de abajo) para avanzar. La tecla F pone pantalla completa.</p>
+</section>
+
+<!-- 2 RUTA -->
+<section class="slide">
+  <div class="kicker">Lo que veremos hoy</div>
+  <h2>Ruta de la clase</h2>
+  <div class="grid2" style="margin-top:10px">
+    <div class="card"><span class="pill">1</span><h3 style="margin-top:10px">¿Qué estudia la física?</h3><p class="dim">Su definición y qué es una magnitud.</p></div>
+    <div class="card"><span class="pill">2</span><h3 style="margin-top:10px">Escalares y vectoriales</h3><p class="dim">Por qué la velocidad necesita una flecha y la masa no.</p></div>
+    <div class="card"><span class="pill">3</span><h3 style="margin-top:10px">Fenómeno físico</h3><p class="dim">Cuándo un cambio es físico y cuándo es químico.</p></div>
+    <div class="card"><span class="pill">4</span><h3 style="margin-top:10px">Mecánica y cinemática</h3><p class="dim">Las ramas que estudian el movimiento.</p></div>
+  </div>
+  <p style="margin-top:26px">Al final: <span class="yellow">8 reactivos tipo examen</span> para practicar.</p>
+</section>
+
+<!-- 3 DEFINICIÓN -->
+<section class="slide">
+  <div class="kicker">Parte 1 · Definición</div>
+  <h2>¿Qué estudia la física?</h2>
+  <div class="grid2">
+    <div class="card hl">
+      <p>La física es la ciencia que estudia:</p>
+      <p style="margin-top:12px">1. Los <b class="mint">cambios de la materia</b> en su <b>posición</b> (dónde está) o en su <b>forma</b>.</p>
+      <p style="margin-top:12px">2. Los <b class="yellow">cambios y transformaciones de la energía</b>.</p>
+      <p class="note" style="margin-top:16px">La física no estudia cambios en los que se forma una sustancia nueva; esos los estudia la química.</p>
+    </div>
+    <div>
+      <p style="margin-bottom:12px">¿Esto lo estudia la física? Da clic en cada uno:</p>
+      <div class="chips" id="studyChips"></div>
+      <div class="card" id="studyInfo" style="margin-top:14px;min-height:110px"><p class="dim">Selecciona un ejemplo.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 MAGNITUD -->
+<section class="slide">
+  <div class="kicker">Parte 1 · Magnitud</div>
+  <h2>Magnitud: todo lo que se puede medir</h2>
+  <p>Una <b class="mint">magnitud</b> es cualquier cosa que se puede <b>medir</b>, es decir, expresar con un <b>número</b> y una <b>unidad</b>.</p>
+  <div style="display:flex;gap:30px;margin-top:20px;align-items:flex-start">
+    <div style="flex:1">
+      <p style="margin-bottom:12px">¿Es una magnitud? Da clic:</p>
+      <div class="chips" id="magChips"></div>
+    </div>
+    <div class="card" id="magInfo" style="width:440px;min-height:170px"><p class="dim">Selecciona una opción.</p></div>
+  </div>
+  <div class="grid3" style="margin-top:24px">
+    <div class="card" style="text-align:center"><p class="math" style="font-size:30px">70 <span class="mint">kg</span></p><p class="note">número + unidad</p></div>
+    <div class="card" style="text-align:center"><p class="math" style="font-size:30px">25 <span class="mint">°C</span></p><p class="note">número + unidad</p></div>
+    <div class="card" style="text-align:center"><p class="math" style="font-size:30px">3 <span class="mint">s</span></p><p class="note">número + unidad</p></div>
+  </div>
+</section>
+
+<!-- 5 ESCALARES VS VECTORIALES -->
+<section class="slide">
+  <div class="kicker">Parte 2 · Tipos de magnitudes</div>
+  <h2>Escalares y vectoriales</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 class="mint">Escalar</h3>
+      <p>Basta con un <b>número y su unidad</b>.</p>
+      <p class="math" style="font-size:28px;margin:10px 0">masa = 5 kg</p>
+      <p class="dim">Ejemplos: masa, tiempo, distancia, superficie, volumen, temperatura.</p>
+    </div>
+    <div class="card hl">
+      <h3 class="yellow">Vectorial</h3>
+      <p>Además del número y la unidad necesita <b>dirección y sentido</b>. Se dibuja con una <b>flecha</b>.</p>
+      <p class="math" style="font-size:28px;margin:10px 0">velocidad = 60 km/h <span class="yellow">hacia el norte</span></p>
+      <p class="dim">Ejemplos: velocidad, aceleración, fuerza, campo eléctrico, desplazamiento.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px;display:flex;gap:30px;align-items:center">
+    <svg width="330" height="70" viewBox="0 0 330 70"><line x1="20" y1="35" x2="290" y2="35" stroke="#F6D776" stroke-width="5"/><polygon points="310,35 285,22 285,48" fill="#F6D776"/><circle cx="20" cy="35" r="7" fill="#EEF5F1"/></svg>
+    <p><b>Tamaño</b> de la flecha = cuánto mide (magnitud).<br><b>Hacia dónde apunta</b> = dirección y sentido.</p>
+  </div>
+</section>
+
+<!-- 6 VECTOR INTERACTIVO -->
+<section class="slide">
+  <div class="kicker">Parte 2 · Juega con un vector</div>
+  <h2>Arrastra la punta de la flecha</h2>
+  <div style="display:flex;gap:36px;align-items:flex-start">
+    <svg id="vec" width="560" height="420" viewBox="-280 -210 560 420" style="background:rgba(30,41,36,.7);border-radius:16px;touch-action:none;cursor:crosshair"></svg>
+    <div style="flex:1">
+      <div class="card hl">
+        <p class="note">Una fuerza aplicada a una caja:</p>
+        <p class="math" style="font-size:40px;margin:6px 0" id="vMag"></p>
+        <p style="font-size:24px" id="vDir"></p>
+      </div>
+      <p style="margin-top:18px">Si solo dices <b>"una fuerza de 5 N"</b>, falta información: ¿hacia dónde empujas?</p>
+      <p style="margin-top:10px">Por eso la fuerza es <b class="yellow">vectorial</b>: el mismo número con otra dirección produce otro efecto.</p>
+      <p class="note" style="margin-top:14px">Cada cuadro de la cuadrícula equivale a 1 N.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 CLASIFICA -->
+<section class="slide">
+  <div class="kicker">Parte 2 · Practica</div>
+  <h2>¿Escalar o vectorial?</h2>
+  <p>Da clic en cada tarjeta para clasificarla. La respuesta aparece abajo.</p>
+  <div id="sortGame" style="margin-top:16px;display:flex;gap:26px">
+    <div style="flex:1">
+      <div class="chips" id="sortPool"></div>
+      <div class="card" id="sortQ" style="margin-top:16px;min-height:120px"><p class="dim">Elige una magnitud.</p></div>
+    </div>
+    <div style="width:420px;display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="min-height:150px"><h3 class="mint">Escalares</h3><div class="chips" id="binE"></div></div>
+      <div class="card" style="min-height:150px"><h3 class="yellow">Vectoriales</h3><div class="chips" id="binV"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 RAPIDEZ VS VELOCIDAD -->
+<section class="slide">
+  <div class="kicker">Parte 2 · Pregunta trampa de examen</div>
+  <h2>Mismo número, distinta velocidad</h2>
+  <p>Dos autos marcan <b>80 km/h</b> en el velocímetro, pero uno va al <b class="mint">este</b> y otro al <b class="coral">oeste</b>.</p>
+  <svg id="road" viewBox="0 0 1100 220" style="width:1100px;margin-top:18px">
+    <rect x="0" y="40" width="1100" height="140" fill="#1E2924" rx="12"/>
+    <line x1="0" y1="110" x2="1100" y2="110" stroke="#F6D776" stroke-width="4" stroke-dasharray="30 22"/>
+    <g id="carA"><rect x="-60" y="58" width="110" height="38" rx="10" fill="#9FE0C4"/><text x="-5" y="83" font-size="18" font-weight="800" text-anchor="middle" fill="#16211C">80 km/h →</text></g>
+    <g id="carB"><rect x="-50" y="124" width="110" height="38" rx="10" fill="#F4A28C"/><text x="5" y="149" font-size="18" font-weight="800" text-anchor="middle" fill="#16211C">← 80 km/h</text></g>
+  </svg>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><p>El <b>número</b> (80 km/h) es igual en los dos: esa parte se llama <b class="mint">rapidez</b> y es escalar.</p></div>
+    <div class="card"><p>La <b>velocidad</b> es diferente porque la <b class="yellow">dirección</b> es diferente: es vectorial.</p></div>
+  </div>
+  <div style="margin-top:12px"><button class="btn" id="roadGo">Arrancar los autos</button></div>
+</section>
+
+<!-- 9 FENÓMENO FÍSICO -->
+<section class="slide">
+  <div class="kicker">Parte 3 · Fenómeno físico</div>
+  <h2>¿Cambia la sustancia o no?</h2>
+  <div class="grid2">
+    <div class="card hl"><h3 class="mint">Fenómeno físico</h3><p>Los cuerpos cambian de <b>posición</b> o de <b>forma</b>, pero <b>su estructura molecular no se altera</b>: sigue siendo la misma sustancia.</p><p class="dim" style="margin-top:8px">Lanzar un objeto, doblar una varilla, calentar un cuerpo, mover una caja, derretir hielo.</p></div>
+    <div class="card"><h3 class="coral">Fenómeno químico</h3><p>Se forma una <b>sustancia nueva</b> con otras propiedades.</p><p class="dim" style="margin-top:8px">Quemar papel, oxidarse un clavo, cocer un huevo, la digestión.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px;display:flex;gap:30px;align-items:center">
+    <div style="text-align:center"><div style="font-size:44px">🧊 → 💧</div><p class="note">El agua sigue siendo H₂O</p><p class="mint" style="font-weight:800">físico</p></div>
+    <div style="text-align:center"><div style="font-size:44px">📄 → 🔥 → 🌫️</div><p class="note">El papel se vuelve ceniza y gases</p><p class="coral" style="font-weight:800">químico</p></div>
+    <p style="flex:1">Pregunta clave: <b>¿después del cambio sigo teniendo la misma sustancia?</b> Si la respuesta es sí, es físico.</p>
+  </div>
+</section>
+
+<!-- 10 ¿FÍSICO O QUÍMICO? -->
+<section class="slide">
+  <div class="kicker">Parte 3 · Practica</div>
+  <h2>¿Físico o químico?</h2>
+  <div id="fqBox"></div>
+</section>
+
+<!-- 11 MECÁNICA Y SUS RAMAS -->
+<section class="slide">
+  <div class="kicker">Parte 4 · Mecánica</div>
+  <h2>La mecánica estudia el movimiento</h2>
+  <p>La <b class="mint">mecánica</b> es la rama de la física que estudia el <b>movimiento de los cuerpos</b>. Da clic en cada rama:</p>
+  <div class="tree" style="margin-top:18px">
+    <div class="br"><div class="node" data-m="F">Física</div>
+      <div class="kids">
+        <div class="br"><div class="node" data-m="M">Mecánica</div>
+          <div class="kids">
+            <div class="node" data-m="C">Cinemática</div>
+            <div class="node" data-m="D">Dinámica</div>
+            <div class="node" data-m="E">Estática</div>
+          </div></div>
+        <div class="node" data-m="O">Otras ramas: termodinámica, ondas, electromagnetismo, óptica…</div>
+      </div></div>
+  </div>
+  <div class="card" id="mInfo" style="margin-top:18px;min-height:100px"><p class="dim">Selecciona una rama.</p></div>
+</section>
+
+<!-- 12 FENÓMENOS MECÁNICOS -->
+<section class="slide">
+  <div class="kicker">Parte 4 · Fenómenos mecánicos</div>
+  <h2>Lo que tienen en común: el movimiento</h2>
+  <div class="grid2" style="grid-template-columns:repeat(4,1fr);gap:16px">
+    <div class="card" style="text-align:center"><svg viewBox="0 0 200 170" width="200" height="170"><line x1="100" y1="10" x2="100" y2="160" stroke="#B9C9C1" stroke-dasharray="4 6"/><circle class="anim-fall" cx="100" cy="20" r="14" fill="#9FE0C4"/><rect x="40" y="160" width="120" height="6" fill="#B9C9C1"/></svg><p style="font-weight:800">Caída de un cuerpo</p></div>
+    <div class="card" style="text-align:center"><svg viewBox="0 0 200 170" width="200" height="170"><line x1="0" y1="120" x2="200" y2="120" stroke="#B9C9C1" stroke-width="3"/><g class="anim-car"><rect x="0" y="86" width="60" height="26" rx="8" fill="#9CC9F2"/><circle cx="14" cy="116" r="7" fill="#EEF5F1"/><circle cx="46" cy="116" r="7" fill="#EEF5F1"/></g></svg><p style="font-weight:800">Un auto en movimiento</p></div>
+    <div class="card" style="text-align:center"><svg viewBox="0 0 200 170" width="200" height="170"><circle class="anim-b1" cx="30" cy="85" r="18" fill="#F6D776"/><circle class="anim-b2" cx="170" cy="85" r="18" fill="#F4A28C"/></svg><p style="font-weight:800">Choque de dos cuerpos</p></div>
+    <div class="card" style="text-align:center"><svg viewBox="0 0 200 170" width="200" height="170"><ellipse cx="100" cy="85" rx="80" ry="55" fill="none" stroke="#B9C9C1" stroke-dasharray="4 6"/><circle cx="100" cy="85" r="16" fill="#F6D776"/><g class="anim-orbit" style="transform-origin:100px 85px"><circle cx="180" cy="85" r="9" fill="#9CC9F2"/></g></svg><p style="font-weight:800">Los planetas</p></div>
+  </div>
+  <p style="margin-top:22px">A todos estos se les llama <b class="mint">fenómenos mecánicos</b>: su característica común es el <b>movimiento</b>.</p>
+</section>
+
+<!-- 13 CINEMÁTICA -->
+<section class="slide">
+  <div class="kicker">Parte 4 · Cinemática</div>
+  <h2>Cinemática: el movimiento sin sus causas</h2>
+  <div class="grid2">
+    <div class="card hl" style="align-self:start">
+      <p>La <b class="mint">cinemática</b> es la rama de la mecánica que estudia el movimiento de los cuerpos <b>sin considerar las causas que lo originan</b>.</p>
+      <p style="margin-top:12px">Responde preguntas como <b>¿dónde está?, ¿qué tan rápido va?, ¿cuánto tarda?</b></p>
+      <p style="margin-top:12px">La <b class="yellow">dinámica</b>, en cambio, pregunta <b>¿por qué se mueve?</b> (las fuerzas). La verás en la Unidad 2.</p>
+    </div>
+    <div>
+      <p style="margin-bottom:10px">¿Cinemática o dinámica?</p>
+      <div id="cdBox"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 PRÁCTICA -->
+<section class="slide">
+  <div class="kicker">Práctica tipo examen</div>
+  <h2 style="margin-bottom:6px">Reactivos</h2>
+  <div class="qnav" id="qnav"></div>
+  <div id="quiz" style="margin-top:18px"></div>
+</section>
+
+<!-- 15 CIERRE -->
+<section class="slide">
+  <div class="kicker">Cierre</div>
+  <h2>Lo que hay que llevarse hoy</h2>
+  <div class="grid2">
+    <div class="card"><p>✔ La física estudia cambios de posición o forma de la materia y las transformaciones de la energía.</p><p>✔ Magnitud = lo que se puede medir (número + unidad).</p><p>✔ Escalar: solo número y unidad. Vectorial: además dirección y sentido.</p></div>
+    <div class="card"><p>✔ Fenómeno físico: no cambia la sustancia.</p><p>✔ Mecánica: estudia el movimiento. Lo común de los fenómenos mecánicos es el movimiento.</p><p>✔ Cinemática: el movimiento sin sus causas.</p></div>
+  </div>
+  <div class="card hl" style="margin-top:20px"><h3 class="yellow">Para la siguiente clase de Física</h3><p>Leer la página 338 de la guía: <b>movimiento rectilíneo uniforme (MRU)</b>, posición, trayectoria, distancia y desplazamiento.</p></div>
+</section>
+
+<div id="bar">
+  <a id="home" href="../" title="Volver a Física" style="display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);color:#EEF5F1;width:38px;height:38px;border-radius:10px;font-size:18px;text-decoration:none">⌂</a>
+  <button id="prev" title="Anterior">←</button>
+  <button id="next" title="Siguiente">→</button>
+  <div id="count"></div>
+  <div id="progress"><i></i></div>
+  <div id="stepHint"></div>
+  <button id="fs" title="Pantalla completa">⛶</button>
+</div>
+</div></div>
+<script>
+/* ================= navegación ================= */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1300,innerHeight/740);stage.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+function hidden(){return [...slides[cur].querySelectorAll('.step:not(.shown)')]}
+function show(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('count').textContent=`${cur+1} / ${slides.length}`;
+  document.querySelector('#progress i').style.width=((cur+1)/slides.length*100)+'%';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}hint();
+}
+function hint(){const h=hidden().length;document.getElementById('stepHint').textContent=h?`${h} paso(s) por mostrar`:''}
+function next(){const h=hidden();if(h.length){h[0].classList.add('shown');hint()}else show(cur+1)}
+function prev(){show(cur-1)}
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+document.querySelectorAll('[data-next-step]').forEach(b=>b.onclick=()=>{const h=hidden();if(h.length){h[0].classList.add('shown');hint()}});
+document.getElementById('fs').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  else if(e.key==='f'||e.key==='F')document.getElementById('fs').click();
+});
+let start=NaN;try{start=parseInt(location.hash.slice(1))}catch(e){}show(isNaN(start)?0:start-1);
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
+const neg=x=>String(x).replace('-','−');
+
+
+
+/* ===== 3 ¿lo estudia la física? ===== */
+(function(){
+  const E=[['Una pelota que cae',true,'Cambia de posición: la estudia la física (mecánica).'],
+  ['Una liga que se estira',true,'Cambia de forma sin volverse otra sustancia: física.'],
+  ['Un foco que se enciende',true,'La energía eléctrica se transforma en luz y calor: física.'],
+  ['El agua que hierve',true,'Pasa de líquido a vapor, pero sigue siendo agua: física.'],
+  ['Una manzana que se pudre',false,'Se forman sustancias nuevas: lo estudia la química (y la biología).'],
+  ['Un cerillo que se quema',false,'La combustión forma sustancias nuevas: química.']];
+  const box=document.getElementById('studyChips');
+  E.forEach(e=>{const b=document.createElement('button');b.className='chip';b.textContent=e[0];box.appendChild(b);
+    b.onclick=()=>{box.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
+      document.getElementById('studyInfo').innerHTML=`<p style="font-size:24px;font-weight:800" class="${e[1]?'mint':'coral'}">${e[1]?'Sí, es física':'No, es química'}</p><p>${e[2]}</p>`}});
+})();
+
+/* ===== 4 ¿es magnitud? ===== */
+(function(){
+  const E=[['La masa',true,'Se mide en kilogramos con una báscula.'],['La belleza',false,'No hay instrumento ni unidad para medirla: es una opinión.'],
+  ['La temperatura',true,'Se mide en grados con un termómetro.'],['La felicidad',false,'No se puede expresar con un número y una unidad.'],
+  ['El tiempo',true,'Se mide en segundos con un cronómetro.'],['El sabor',false,'Es una percepción, no una magnitud.'],
+  ['La velocidad',true,'Se mide en m/s o km/h.'],['El volumen',true,'Se mide en litros o m³.']];
+  const box=document.getElementById('magChips');
+  E.forEach(e=>{const b=document.createElement('button');b.className='chip';b.textContent=e[0];box.appendChild(b);
+    b.onclick=()=>{box.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
+      document.getElementById('magInfo').innerHTML=`<p style="font-size:26px;font-weight:800" class="${e[1]?'mint':'coral'}">${e[1]?'Sí es magnitud':'No es magnitud'}</p><p>${e[2]}</p>`}});
+})();
+
+/* ===== 6 vector arrastrable ===== */
+(function(){
+  const svg=document.getElementById('vec'),S=40;let tip={x:4,y:3},drag=false;
+  function draw(){
+    let h='';for(let i=-7;i<=7;i++)h+=`<line x1="${i*S}" y1="-210" x2="${i*S}" y2="210" stroke="rgba(238,245,241,.08)"/>`;
+    for(let j=-5;j<=5;j++)h+=`<line x1="-280" y1="${j*S}" x2="280" y2="${j*S}" stroke="rgba(238,245,241,.08)"/>`;
+    h+=`<line x1="-280" y1="0" x2="280" y2="0" stroke="rgba(238,245,241,.35)"/><line x1="0" y1="-210" x2="0" y2="210" stroke="rgba(238,245,241,.35)"/>`;
+    h+=`<text x="262" y="-8" fill="#B9C9C1" font-size="16" font-weight="700">E</text><text x="-272" y="-8" fill="#B9C9C1" font-size="16" font-weight="700">O</text><text x="8" y="-192" fill="#B9C9C1" font-size="16" font-weight="700">N</text><text x="8" y="202" fill="#B9C9C1" font-size="16" font-weight="700">S</text>`;
+    h+=`<rect x="-22" y="-22" width="44" height="44" rx="6" fill="#8B6B4A" stroke="#C9A27A" stroke-width="2"/>`;
+    const X=tip.x*S,Y=-tip.y*S,L=Math.hypot(X,Y);
+    if(L>8){const ux=X/L,uy=Y/L,bx=X-ux*20,by=Y-uy*20;
+      h+=`<line x1="0" y1="0" x2="${bx}" y2="${by}" stroke="#F6D776" stroke-width="6" stroke-linecap="round"/>`;
+      h+=`<polygon points="${X},${Y} ${bx-uy*12},${by+ux*12} ${bx+uy*12},${by-ux*12}" fill="#F6D776"/>`}
+    h+=`<circle id="handle" cx="${X}" cy="${Y}" r="16" fill="rgba(246,215,118,.25)" stroke="#F6D776" stroke-width="2" style="cursor:grab"/>`;
+    svg.innerHTML=h;
+    const mag=Math.hypot(tip.x,tip.y);let ang=Math.atan2(tip.y,tip.x)*180/Math.PI;if(ang<0)ang+=360;
+    const dirs=['este','noreste','norte','noroeste','oeste','suroeste','sur','sureste'];
+    document.getElementById('vMag').innerHTML=`F = <span class="yellow">${mag.toFixed(1)} N</span>`;
+    document.getElementById('vDir').innerHTML=mag<0.05?'Sin flecha no hay fuerza.':`a <b>${ang.toFixed(0)}°</b> · hacia el <b class="mint">${dirs[Math.round(ang/45)%8]}</b>`}
+  function pos(e){const r=svg.getBoundingClientRect(),p=e.touches?e.touches[0]:e;
+    const x=(p.clientX-r.left)/r.width*560-280,y=(p.clientY-r.top)/r.height*420-210;
+    tip={x:Math.max(-6.5,Math.min(6.5,Math.round(x/S*2)/2)),y:Math.max(-5,Math.min(5,Math.round(-y/S*2)/2))};draw()}
+  svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);pos(e)});
+  svg.addEventListener('pointermove',e=>{if(drag)pos(e)});
+  svg.addEventListener('pointerup',()=>drag=false);
+  draw();
+})();
+
+/* ===== 7 clasificar escalar/vectorial ===== */
+(function(){
+  const M=[['Masa','E','Con decir "5 kg" ya está completa.'],['Velocidad','V','Necesitas decir hacia dónde se mueve.'],['Tiempo','E','"3 s" no tiene dirección.'],
+  ['Fuerza','V','No es lo mismo empujar hacia arriba que hacia abajo.'],['Volumen','E','"2 L" no apunta hacia ningún lado.'],['Aceleración','V','Puede ser hacia adelante (acelerar) o hacia atrás (frenar).'],
+  ['Distancia','E','Es solo la longitud recorrida.'],['Desplazamiento','V','Es una flecha del punto de inicio al punto final.'],['Temperatura','E','"30 °C" no tiene dirección.'],
+  ['Peso','V','Es una fuerza: siempre apunta hacia el centro de la Tierra.'],['Superficie','E','"20 m²" no tiene dirección.'],['Campo eléctrico','V','Tiene dirección y sentido en cada punto.']];
+  const pool=document.getElementById('sortPool'),q=document.getElementById('sortQ');let cur=null;
+  function build(){pool.innerHTML='';document.getElementById('binE').innerHTML='';document.getElementById('binV').innerHTML='';
+    M.forEach((m,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=m[0];b.dataset.i=i;pool.appendChild(b);
+      b.onclick=()=>{cur=i;pool.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
+        q.innerHTML=`<p style="font-size:26px;font-weight:800">${m[0]}</p><p style="margin:8px 0">¿Es escalar o vectorial?</p><button class="btn" data-a="E">Escalar</button> <button class="btn ghost" data-a="V">Vectorial</button><p id="sortFb" style="margin-top:10px"></p>`;
+        q.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const ok=x.dataset.a===m[1];
+          document.getElementById('sortFb').innerHTML=`<b class="${ok?'mint':'coral'}">${ok?'¡Correcto!':'No.'}</b> Es ${m[1]==='E'?'escalar':'vectorial'}: ${m[2]}`;
+          const chip=pool.querySelector(`[data-i="${cur}"]`);if(chip){chip.remove();const c=document.createElement('span');c.className='chip';c.textContent=m[0];c.style.fontSize='16px';
+            document.getElementById(m[1]==='E'?'binE':'binV').appendChild(c)}
+          q.querySelectorAll('[data-a]').forEach(y=>y.disabled=true)})}})}
+  build();
+})();
+
+/* ===== 8 autos ===== */
+(function(){
+  const A=document.getElementById('carA'),B=document.getElementById('carB');let t0=null,raf=null;
+  function place(p){A.setAttribute('transform',`translate(${100+p*900},0)`);B.setAttribute('transform',`translate(${1000-p*900},0)`)}
+  place(0);
+  function step(ts){if(!t0)t0=ts;const p=Math.min(1,(ts-t0)/3500);place(p);if(p<1)raf=requestAnimationFrame(step)}
+  document.getElementById('roadGo').onclick=()=>{cancelAnimationFrame(raf);t0=null;raf=requestAnimationFrame(step)};
+})();
+
+/* ===== 10 físico o químico ===== */
+(function(){
+  const E=[['Derretir mantequilla en un sartén','F','Pasa de sólido a líquido, pero sigue siendo mantequilla.'],
+  ['Quemar un trozo de madera','Q','Se forman ceniza, CO₂ y vapor: sustancias nuevas.'],
+  ['Romper un vaso de vidrio','F','Cambia la forma; los pedazos siguen siendo vidrio.'],
+  ['Un clavo que se oxida','Q','El hierro reacciona con el oxígeno y forma óxido de hierro.'],
+  ['Patear un balón','F','Solo cambia su posición.'],
+  ['Hornear un pastel','Q','La masa cruda se transforma en sustancias distintas.'],
+  ['Disolver azúcar en agua','F','El azúcar sigue ahí: si evaporas el agua, la recuperas.'],
+  ['Doblar una varilla de metal','F','Cambia la forma, no la sustancia.']];
+  let i=0,ok=0;const box=document.getElementById('fqBox');
+  function render(){if(i>=E.length){box.innerHTML=`<div class="card hl" style="text-align:center;padding:40px"><p style="font-size:34px;font-weight:800" class="mint">${ok} de ${E.length} correctas</p><button class="btn" id="fqR" style="margin-top:16px">Repetir</button></div>`;document.getElementById('fqR').onclick=()=>{i=0;ok=0;render()};return}
+    const e=E[i];box.innerHTML=`<p class="note">${i+1} de ${E.length}</p><div class="card" style="margin-top:8px;padding:30px"><p style="font-size:34px;font-weight:800">${e[0]}</p></div>
+    <div style="display:flex;gap:14px;margin-top:18px"><button class="opt" data-a="F" style="flex:1"><b class="mint">Físico</b> · no cambia la sustancia</button><button class="opt" data-a="Q" style="flex:1"><b class="coral">Químico</b> · se forma una sustancia nueva</button></div><div class="fb" id="fqFb"></div>`;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const good=b.dataset.a===e[1];if(good)ok++;b.classList.add(good?'ok':'bad');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      document.getElementById('fqFb').innerHTML=`<b class="${good?'mint':'coral'}">${good?'¡Correcto!':'No.'}</b> ${e[2]} <button class="btn" id="fqN" style="margin-left:12px">Siguiente →</button>`;
+      document.getElementById('fqN').onclick=()=>{i++;render()}})}
+  render();
+})();
+
+/* ===== 11 ramas de la mecánica ===== */
+(function(){
+  const I={F:['Física','Estudia los cambios de posición o forma de la materia y las transformaciones de la energía.'],
+  M:['Mecánica','Rama de la física que estudia el movimiento de los cuerpos.'],
+  C:['Cinemática','Estudia el movimiento sin considerar las causas que lo originan: posición, velocidad, aceleración y tiempo. Es el tema de esta unidad.'],
+  D:['Dinámica','Estudia las causas del movimiento, es decir, las fuerzas (leyes de Newton). La verás en la Unidad 2.'],
+  E:['Estática','Estudia los cuerpos en equilibrio, cuando las fuerzas se anulan y el cuerpo no se acelera. También en la Unidad 2.'],
+  O:['Otras ramas','La guía tiene una unidad para cada una: termodinámica (calor), ondas, electromagnetismo, fluidos y óptica (luz).']};
+  document.querySelectorAll('[data-m]').forEach(n=>n.onclick=()=>{document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('sel'));n.classList.add('sel');
+    const [t,d]=I[n.dataset.m];document.getElementById('mInfo').innerHTML=`<h3 class="yellow">${t}</h3><p>${d}</p>`});
+})();
+
+/* ===== 13 cinemática o dinámica ===== */
+(function(){
+  const E=[['¿A qué velocidad va el tren?','C'],['¿Qué fuerza necesita el motor para mover el tren?','D'],['¿Por qué se detiene un carrito si dejas de empujarlo?','D'],['¿Qué distancia recorre un ciclista en 10 minutos?','C']];
+  const box=document.getElementById('cdBox');
+  E.forEach((e,i)=>{const d=document.createElement('div');d.className='card';d.style.marginBottom='8px';d.style.padding='10px 14px';
+    d.innerHTML=`<p style="font-size:18px;font-weight:700">${e[0]}</p><div style="margin-top:4px"><button class="btn" data-a="C" style="font-size:15px;padding:5px 12px">Cinemática</button> <button class="btn ghost" data-a="D" style="font-size:15px;padding:5px 12px">Dinámica</button> <span class="fbk" style="font-weight:800;margin-left:8px"></span></div>`;
+    d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const ok=b.dataset.a===e[1];d.querySelector('.fbk').innerHTML=ok?'<span class="mint">✔ Correcto</span>':`<span class="coral">✘ Es ${e[1]==='C'?'cinemática':'dinámica'}</span>`});
+    box.appendChild(d)});
+})();
+
+/* ================= 16 quiz ================= */
+(function(){
+  const Q=[
+  ['Es una magnitud vectorial:',['Masa','Tiempo','Fuerza','Volumen'],2,'La fuerza necesita dirección y sentido: no es lo mismo empujar hacia arriba que hacia abajo. Masa, tiempo y volumen son escalares.'],
+  ['Es una magnitud escalar:',['Velocidad','Aceleración','Desplazamiento','Temperatura'],3,'La temperatura queda completa con un número y su unidad (25 °C). Las otras tres necesitan dirección.'],
+  ['Rama de la mecánica que estudia el movimiento de los cuerpos sin considerar las causas que lo originan:',['Dinámica','Estática','Cinemática','Termodinámica'],2,'La cinemática describe el movimiento (posición, velocidad, tiempo). La dinámica estudia sus causas, las fuerzas.'],
+  ['Es un ejemplo de fenómeno físico:',['Quemar una hoja de papel','La oxidación de un clavo','Doblar una varilla','La fermentación del jugo'],2,'Al doblar la varilla solo cambia su forma; sigue siendo el mismo metal. Las otras tres forman sustancias nuevas.'],
+  ['¿Qué necesita una magnitud vectorial que no necesita una escalar?',['Una unidad de medida','Un valor numérico','Dirección y sentido','Un instrumento de medición'],2,'Las dos tienen número y unidad; solo la vectorial necesita además dirección y sentido.'],
+  ['La característica común de los fenómenos mecánicos es:',['El cambio de color','El movimiento','El cambio de temperatura','La reacción química'],1,'Caída de cuerpos, autos, choques y planetas tienen algo en común: el movimiento.'],
+  ['Dos autos van a 80 km/h, uno hacia el norte y otro hacia el sur. Es correcto afirmar que:',['Tienen la misma velocidad','Tienen la misma rapidez, pero distinta velocidad','Tienen distinta rapidez, pero la misma velocidad','Ninguno tiene velocidad'],1,'El número (80 km/h) es igual, pero la velocidad es vectorial e incluye la dirección, que es distinta.'],
+  ['Rama de la física que estudia el movimiento de los cuerpos:',['Óptica','Mecánica','Electromagnetismo','Termodinámica'],1,'La mecánica estudia el movimiento; la cinemática, la dinámica y la estática son sus ramas.']];
+  const box=document.getElementById('quiz'),nav=document.getElementById('qnav');let qi=0;const st=Q.map(()=>null);
+  function render(){nav.innerHTML=Q.map((_,i)=>`<span class="${i===qi?'cur ':''}${st[i]===true?'ok':st[i]===false?'bad':''}" data-i="${i}">${i+1}</span>`).join('');
+    nav.querySelectorAll('span').forEach(s=>s.onclick=()=>{qi=+s.dataset.i;render()});
+    const [t,o,ok,ex]=Q[qi];
+    box.innerHTML=`<p style="font-size:28px;font-weight:800">${qi+1}. ${t}</p><div class="opts">${o.map((x,i)=>`<button class="opt" data-i="${i}"><b class="mint">${'abcd'[i]})</b> ${x}</button>`).join('')}</div><div class="fb" id="qfb"></div>
+    <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" id="qp">← Anterior</button><button class="btn" id="qn">Siguiente →</button><span class="note" style="margin-left:auto;align-self:center">Aciertos: ${st.filter(x=>x===true).length} / ${Q.length}</span></div>`;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===ok)x.classList.add('ok')});
+      if(i!==ok)b.classList.add('bad');if(st[qi]===null)st[qi]=i===ok;
+      document.getElementById('qfb').innerHTML=`<b class="${i===ok?'mint':'coral'}">${i===ok?'¡Correcto!':'Casi.'}</b> ${ex}`;
+      nav.innerHTML='';render2()});
+    document.getElementById('qp').onclick=()=>{qi=Math.max(0,qi-1);render()};document.getElementById('qn').onclick=()=>{qi=Math.min(Q.length-1,qi+1);render()}}
+  function render2(){nav.innerHTML=Q.map((_,i)=>`<span class="${i===qi?'cur ':''}${st[i]===true?'ok':st[i]===false?'bad':''}" data-i="${i}">${i+1}</span>`).join('');nav.querySelectorAll('span').forEach(s=>s.onclick=()=>{qi=+s.dataset.i;render()});
+    box.querySelector('.note').textContent=`Aciertos: ${st.filter(x=>x===true).length} / ${Q.length}`}
+  render();
+})();
+
+</script>
+</body>
+</html>

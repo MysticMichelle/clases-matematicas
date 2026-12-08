@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matemáticas · Clases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#27342E;--bg2:#1E2924;--panel:#30403A;--line:rgba(238,245,241,.06);--chalk:#EEF5F1;--dim:#B9C9C1;--mint:#9FE0C4;--blue:#9CC9F2;--yellow:#F6D776}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background-color:var(--bg);color:var(--chalk);font-family:Nunito,system-ui,sans-serif;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:48px 24px 80px}
+.kicker{font-family:Caveat,cursive;font-size:28px;color:var(--acc,var(--mint))}
+h1{font-family:Caveat,cursive;font-size:76px;line-height:1;margin:6px 0 8px}
+h2{font-family:Caveat,cursive;font-size:40px;margin:36px 0 12px;color:var(--acc,var(--mint))}
+.sub{color:var(--dim);font-size:19px}
+.line{height:3px;width:110px;background:var(--acc,var(--mint));border-radius:3px;margin:14px 0 8px}
+.back{display:inline-block;color:var(--dim);font-weight:700;margin-bottom:18px}
+.back:hover{color:var(--chalk)}
+
+:root{--acc:#9FE0C4}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.prog{min-width:260px}
+.bar{height:10px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:16px;background:rgba(48,64,58,.9);border:2px solid rgba(238,245,241,.12);border-radius:14px;padding:14px 18px;transition:all .2s}
+a.item:hover{border-color:var(--acc);transform:translateX(4px)}
+.num{flex:none;width:42px;height:42px;border-radius:12px;background:var(--acc);color:#16211C;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px}
+.item .t{flex:1;font-weight:700;font-size:19px}
+.item .pg{color:var(--dim);font-size:15px;white-space:nowrap}
+.tag{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.item.off{opacity:.5} .item.off .num{background:rgba(238,245,241,.18);color:var(--chalk)}
+.item.off .tag{background:rgba(238,245,241,.1);color:var(--dim)}
+a.item .tag{background:var(--acc);color:#16211C}
+.filters{display:flex;gap:8px;margin-top:22px}
+.filters button{font-family:inherit;font-weight:800;font-size:15px;border-radius:999px;padding:6px 16px;border:2px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+.filters button.on{background:var(--acc);color:#16211C}
+</style>
+</head>
+<body><div class="wrap">
+<a class="back" href="../">← Inicio</a>
+<div class="top">
+  <div><div class="kicker">f(x)</div><h1>Matemáticas</h1><div class="line"></div><p class="sub">Guía CONAMAT · un subtema por clase</p></div>
+  <div class="prog"><p class="sub"><b id="cnt"></b> clases disponibles</p><div class="bar"><i id="bar"></i></div></div>
+</div>
+<div class="filters"><button class="on" data-f="all">Todas</button><button data-f="on">Disponibles</button></div>
+<div id="units"></div>
+</div>
+<script>
+/* ============================================================
+   PARA PUBLICAR UNA CLASE NUEVA:
+   1. Sube su carpeta dentro de esta carpeta (matematicas/) con el
+      nombre EXACTO que aparece en "dir".
+   2. Aquí abajo cambia  listo:false  por  listo:true  en esa clase.
+   ============================================================ */
+const UNIDADES = {"1": "Operaciones con números reales, complejos y expresiones algebraicas", "2": "Productos notables y factorización", "3": "Ecuaciones", "4": "Desigualdades", "5": "Sistemas de ecuaciones", "6": "Funciones algebraicas", "7": "Trigonometría", "8": "Funciones exponenciales y logarítmicas", "9": "Recta", "10": "Circunferencia", "11": "Parábola", "12": "Elipse", "13": "Hipérbola", "14": "Ecuación general de segundo grado", "15": "Límites", "16": "La derivada", "17": "La integral"};
+const CLASES = [
+ {
+  u: 1,
+  t: "Clasificación de los números reales; suma y resta",
+  p: "86–91",
+  dir: "01-clasificacion-numeros-reales-suma",
+  listo: true
+ },
+ {
+  u: 1,
+  t: "Multiplicación y división de números reales",
+  p: "91–97",
+  dir: "02-multiplicacion-division-numeros-reales",
+  listo: false
+ },
+ {
+  u: 1,
+  t: "Raíces y potencias",
+  p: "97–105",
+  dir: "03-raices-potencias",
+  listo: false
+ },
+ {
+  u: 1,
+  t: "Números imaginarios y números complejos",
+  p: "105–110",
+  dir: "04-numeros-imaginarios-numeros-complejos",
+  listo: false
+ },
+ {
+  u: 1,
+  t: "Término algebraico y valor numérico",
+  p: "110–113",
+  dir: "05-termino-algebraico-valor-numerico",
+  listo: false
+ },
+ {
+  u: 1,
+  t: "Operaciones con polinomios: suma, resta y multiplicación",
+  p: "113–121",
+  dir: "06-operaciones-polinomios-suma-resta",
+  listo: false
+ },
+ {
+  u: 1,
+  t: "Operaciones con polinomios: división y ejercicios de la unidad",
+  p: "121–133",
+  dir: "07-operaciones-polinomios-division-ejercicios",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Productos notables: binomios al cuadrado y binomio de Newton",
+  p: "133–138",
+  dir: "08-productos-notables-binomios-al",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Factorización: factor común",
+  p: "138–140",
+  dir: "09-factorizacion-factor-comun",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Diferencia de cuadrados y trinomio cuadrado perfecto",
+  p: "140–141",
+  dir: "10-diferencia-cuadrados-trinomio-cuadrado",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Factorización de trinomios",
+  p: "141–144",
+  dir: "11-factorizacion-trinomios",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Suma y diferencia de cubos; teorema del residuo y del factor",
+  p: "144–145",
+  dir: "12-suma-diferencia-cubos-teorema",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Simplificación de fracciones algebraicas",
+  p: "145–146",
+  dir: "13-simplificacion-fracciones-algebraicas",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Fracciones algebraicas: suma y resta",
+  p: "146–147",
+  dir: "14-fracciones-algebraicas-suma-resta",
+  listo: false
+ },
+ {
+  u: 2,
+  t: "Fracciones algebraicas: multiplicación y división",
+  p: "147–154",
+  dir: "15-fracciones-algebraicas-multiplicacion-division",
+  listo: false
+ },
+ {
+  u: 3,
+  t: "Despejes; ecuaciones de primer grado enteras y fraccionarias",
+  p: "154–156",
+  dir: "16-despejes-ecuaciones-primer-grado",
+  listo: false
+ },
+ {
+  u: 3,
+  t: "Problemas que se resuelven con ecuaciones de primer grado",
+  p: "156–158",
+  dir: "17-problemas-se-resuelven-ecuaciones",
+  listo: false
+ },
+ {
+  u: 3,
+  t: "Ecuaciones de segundo grado: clasificación y métodos de solución",
+  p: "158–162",
+  dir: "18-ecuaciones-segundo-grado-clasificacion",
+  listo: false
+ },
+ {
+  u: 3,
+  t: "Problemas que se resuelven con ecuaciones de segundo grado",
+  p: "162–171",
+  dir: "19-problemas-se-resuelven-ecuaciones",
+  listo: false
+ },
+ {
+  u: 4,
+  t: "Propiedades de las desigualdades; desigualdades de primer grado",
+  p: "171–173",
+  dir: "20-propiedades-desigualdades-desigualdades-primer",
+  listo: false
+ },
+ {
+  u: 4,
+  t: "Desigualdades de segundo grado",
+  p: "173–177",
+  dir: "21-desigualdades-segundo-grado",
+  listo: false
+ },
+ {
+  u: 5,
+  t: "Sistemas 2×2: tipos de solución y métodos (parte 1)",
+  p: "177–181",
+  dir: "22-sistemas-22-tipos-solucion",
+  listo: false
+ },
+ {
+  u: 5,
+  t: "Sistemas 2×2: métodos de solución (parte 2) y problemas",
+  p: "181–185",
+  dir: "23-sistemas-22-metodos-solucion",
+  listo: false
+ },
+ {
+  u: 5,
+  t: "Sistemas de ecuaciones con tres incógnitas",
+  p: "185–190",
+  dir: "24-sistemas-ecuaciones-tres-incognitas",
+  listo: false
+ },
+ {
+  u: 6,
+  t: "Función: regla de correspondencia, valor, dominio, contradominio y rango",
+  p: "190–192",
+  dir: "25-funcion-regla-correspondencia-valor",
+  listo: false
+ },
+ {
+  u: 6,
+  t: "Clasificación de las funciones algebraicas",
+  p: "192–200",
+  dir: "26-clasificacion-funciones-algebraicas",
+  listo: false
+ },
+ {
+  u: 6,
+  t: "Álgebra de funciones",
+  p: "200–204",
+  dir: "27-algebra-funciones",
+  listo: false
+ },
+ {
+  u: 7,
+  t: "Ángulos: sistemas de medición y conversión entre grados y radianes",
+  p: "204–205",
+  dir: "28-angulos-sistemas-medicion-conversion",
+  listo: false
+ },
+ {
+  u: 7,
+  t: "Razones trigonométricas y solución de triángulos rectángulos",
+  p: "205–207",
+  dir: "29-razones-trigonometricas-solucion-triangulos",
+  listo: false
+ },
+ {
+  u: 7,
+  t: "Ángulos notables; ley de senos y ley de cosenos",
+  p: "207–211",
+  dir: "30-angulos-notables-ley-senos",
+  listo: false
+ },
+ {
+  u: 7,
+  t: "Funciones en cualquier cuadrante: signos y fórmulas de reducción",
+  p: "211–217",
+  dir: "31-funciones-cualquier-cuadrante-signos",
+  listo: false
+ },
+ {
+  u: 7,
+  t: "Círculo trigonométrico e identidades trigonométricas básicas",
+  p: "217–218",
+  dir: "32-circulo-trigonometrico-identidades-trigonometricas",
+  listo: false
+ },
+ {
+  u: 7,
+  t: "Gráficas de seno, coseno y tangente y sus transformaciones",
+  p: "218–227",
+  dir: "33-graficas-seno-coseno-tangente",
+  listo: false
+ },
+ {
+  u: 8,
+  t: "Función exponencial y ecuaciones exponenciales",
+  p: "227–229",
+  dir: "34-funcion-exponencial-ecuaciones-exponenciales",
+  listo: false
+ },
+ {
+  u: 8,
+  t: "Función logarítmica: propiedades, gráfica y ecuaciones",
+  p: "229–234",
+  dir: "35-funcion-logaritmica-propiedades-grafica",
+  listo: false
+ },
+ {
+  u: 9,
+  t: "Distancia entre dos puntos, división de un segmento y punto medio",
+  p: "234–237",
+  dir: "36-distancia-entre-dos-puntos",
+  listo: false
+ },
+ {
+  u: 9,
+  t: "Pendiente y formas de la ecuación de la recta",
+  p: "237–241",
+  dir: "37-pendiente-formas-ecuacion-recta",
+  listo: false
+ },
+ {
+  u: 9,
+  t: "Paralelismo, perpendicularidad y distancia de un punto a una recta",
+  p: "241–245",
+  dir: "38-paralelismo-perpendicularidad-distancia-punto",
+  listo: false
+ },
+ {
+  u: 9,
+  t: "Rectas notables del triángulo (alturas, medianas, mediatrices)",
+  p: "245–252",
+  dir: "39-rectas-notables-triangulo",
+  listo: false
+ },
+ {
+  u: 10,
+  t: "Definición, elementos y ecuación de la circunferencia",
+  p: "252–256",
+  dir: "40-definicion-elementos-ecuacion-circunferencia",
+  listo: false
+ },
+ {
+  u: 11,
+  t: "Parábola: definición, elementos y fórmulas",
+  p: "256–257",
+  dir: "41-parabola-definicion-elementos-formulas",
+  listo: false
+ },
+ {
+  u: 11,
+  t: "Ecuación general de la parábola",
+  p: "257–262",
+  dir: "42-ecuacion-general-parabola",
+  listo: false
+ },
+ {
+  u: 12,
+  t: "Elipse: definición, elementos y fórmulas",
+  p: "262–263",
+  dir: "43-elipse-definicion-elementos-formulas",
+  listo: false
+ },
+ {
+  u: 12,
+  t: "Ecuación general de la elipse",
+  p: "263–267",
+  dir: "44-ecuacion-general-elipse",
+  listo: false
+ },
+ {
+  u: 13,
+  t: "Hipérbola: definición, elementos y fórmulas",
+  p: "267–268",
+  dir: "45-hiperbola-definicion-elementos-formulas",
+  listo: false
+ },
+ {
+  u: 13,
+  t: "Ecuación general de la hipérbola",
+  p: "268–272",
+  dir: "46-ecuacion-general-hiperbola",
+  listo: false
+ },
+ {
+  u: 14,
+  t: "Identificación de la cónica con la ecuación general (B = 0 y B ≠ 0)",
+  p: "272–275",
+  dir: "47-identificacion-conica-ecuacion-general",
+  listo: false
+ },
+ {
+  u: 15,
+  t: "Concepto intuitivo y teoremas sobre límites",
+  p: "275–278",
+  dir: "48-concepto-intuitivo-teoremas-sobre",
+  listo: false
+ },
+ {
+  u: 15,
+  t: "Formas indeterminadas y límites al infinito",
+  p: "278–281",
+  dir: "49-formas-indeterminadas-limites-al",
+  listo: false
+ },
+ {
+  u: 15,
+  t: "Continuidad en un punto y en un intervalo",
+  p: "281–285",
+  dir: "50-continuidad-punto-intervalo",
+  listo: false
+ },
+ {
+  u: 16,
+  t: "Definición de derivada y derivadas de funciones algebraicas",
+  p: "285–288",
+  dir: "51-definicion-derivada-derivadas-funciones",
+  listo: false
+ },
+ {
+  u: 16,
+  t: "Derivadas trigonométricas, exponenciales y logarítmicas",
+  p: "288–291",
+  dir: "52-derivadas-trigonometricas-exponenciales-logaritmicas",
+  listo: false
+ },
+ {
+  u: 16,
+  t: "Regla de la cadena y derivada de funciones implícitas",
+  p: "291–294",
+  dir: "53-regla-cadena-derivada-funciones",
+  listo: false
+ },
+ {
+  u: 16,
+  t: "Derivadas sucesivas; interpretación física y geométrica; tangente y normal",
+  p: "294–299",
+  dir: "54-derivadas-sucesivas-interpretacion-fisica",
+  listo: false
+ },
+ {
+  u: 16,
+  t: "Máximos y mínimos: criterios de la primera y segunda derivada",
+  p: "299–302",
+  dir: "55-maximos-minimos-criterios-primera",
+  listo: false
+ },
+ {
+  u: 16,
+  t: "Problemas de optimización",
+  p: "302–313",
+  dir: "56-problemas-optimizacion",
+  listo: false
+ },
+ {
+  u: 17,
+  t: "La diferencial, antiderivación e integrales inmediatas",
+  p: "313–315",
+  dir: "57-diferencial-antiderivacion-integrales-inmediatas",
+  listo: false
+ },
+ {
+  u: 17,
+  t: "Integración por cambio de variable",
+  p: "315–319",
+  dir: "58-integracion-cambio-variable",
+  listo: false
+ },
+ {
+  u: 17,
+  t: "Integración por partes",
+  p: "319–320",
+  dir: "59-integracion-partes",
+  listo: false
+ },
+ {
+  u: 17,
+  t: "Integral definida",
+  p: "320–321",
+  dir: "60-integral-definida",
+  listo: false
+ },
+ {
+  u: 17,
+  t: "Área bajo una curva y área entre dos curvas",
+  p: "321–337",
+  dir: "61-area-bajo-curva-area",
+  listo: false
+ }
+];
+
+function render(f){
+  const box=document.getElementById('units');box.innerHTML='';let u=null,list=null;
+  CLASES.forEach((c,i)=>{
+    if(f==='on'&&!c.listo)return;
+    if(c.u!==u){u=c.u;box.insertAdjacentHTML('beforeend',`<h2>Unidad ${u} · ${UNIDADES[u]}</h2><div class="list"></div>`);list=box.lastElementChild}
+    const inner=`<div class="num">${i+1}</div><div class="t">${c.t}</div><div class="pg">págs. ${c.p}</div><span class="tag">${c.listo?'Ver clase →':'Próximamente'}</span>`;
+    list.insertAdjacentHTML('beforeend',c.listo?`<a class="item" href="${c.dir}/">${inner}</a>`:`<div class="item off">${inner}</div>`);
+  });
+  if(!box.innerHTML)box.innerHTML='<p class="sub" style="margin-top:30px">Todavía no hay clases publicadas.</p>';
+}
+const n=CLASES.filter(c=>c.listo).length;
+document.getElementById('cnt').textContent=`${n} de ${CLASES.length}`;
+document.getElementById('bar').style.width=(n/CLASES.length*100)+'%';
+document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render(b.dataset.f)});
+render('all');
+</script>
+</body></html>
