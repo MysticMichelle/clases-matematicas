@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Química · Sesión 1 · Sustancias puras y mezclas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#27342E; --bg2:#1E2924; --panel:#30403A; --line:rgba(238,245,241,.06);
+  --chalk:#EEF5F1; --dim:#B9C9C1; --mint:#F6D776; --mint2:#5FBF99;
+  --yellow:#9FE0C4; --coral:#F4A28C; --blue:#9CC9F2; --lilac:#C9B6F2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg2);color:var(--chalk);font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+
+/* ---------- escenario 16:9 que se escala ---------- */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;flex:none;transform-origin:center center;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:40px 40px;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#stage::before,#stage::after{content:"";position:absolute;border-radius:50%;background:rgba(0,0,0,.18);pointer-events:none}
+#stage::before{width:420px;height:300px;left:-160px;top:-170px}
+#stage::after{width:520px;height:360px;right:-200px;bottom:-220px}
+
+.slide{position:absolute;inset:0;padding:56px 80px 84px;display:none;flex-direction:column;z-index:1}
+.slide.active{display:flex;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.kicker{font-family:Caveat,cursive;font-size:30px;color:var(--mint);line-height:1}
+h1{font-family:Caveat,cursive;font-weight:700;font-size:96px;line-height:.95}
+h2{font-family:Caveat,cursive;font-weight:700;font-size:62px;line-height:1;margin:4px 0 18px}
+h3{font-size:22px;font-weight:800;margin-bottom:6px}
+p,li{font-size:22px;line-height:1.45}
+.dim{color:var(--dim)}
+.mint{color:var(--mint)} .yellow{color:var(--yellow)} .coral{color:var(--coral)} .blue{color:var(--blue)} .lilac{color:var(--lilac)}
+.chalk-line{height:3px;width:120px;background:var(--mint);border-radius:3px;margin:10px 0 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:rgba(48,64,58,.85);border:2px solid rgba(159,224,196,.18);border-radius:16px;padding:18px 20px}
+.card.hl{border-color:var(--mint)}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(159,224,196,.16);color:var(--mint);font-weight:700;font-size:16px}
+.math{font-family:"Nunito",sans-serif;font-weight:700;letter-spacing:.5px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.05}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.fr>span:last-child{padding:0 4px}
+.btn{background:var(--mint);color:#16211C;border:none;border-radius:10px;padding:9px 18px;font-weight:800;font-size:18px}
+.btn.ghost{background:transparent;color:var(--mint);border:2px solid var(--mint)}
+.btn:hover{filter:brightness(1.08)}
+.field{background:#1E2924;border:2px solid rgba(159,224,196,.35);color:var(--chalk);border-radius:10px;padding:8px 10px;font-size:20px;font-weight:700;width:90px;text-align:center}
+.step{opacity:0;transform:translateY(6px);transition:all .35s ease}
+.step.shown{opacity:1;transform:none}
+.note{font-size:17px;color:var(--dim)}
+
+/* barra inferior */
+#bar{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;gap:14px;padding:0 26px;z-index:5;background:linear-gradient(transparent,rgba(0,0,0,.25))}
+#progress{flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden}
+#progress i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+#bar button{background:rgba(255,255,255,.08);border:none;color:var(--chalk);width:38px;height:38px;border-radius:10px;font-size:18px}
+#bar button:hover{background:rgba(159,224,196,.25)}
+#count{font-weight:800;font-size:16px;color:var(--dim);min-width:64px;text-align:center}
+#stepHint{font-size:14px;color:var(--yellow);min-width:150px;text-align:right}
+
+/* portada */
+.cover-eq{position:absolute;font-family:Caveat,cursive;color:rgba(238,245,241,.55);font-size:40px}
+
+/* árbol de clasificación */
+.tree{margin-top:2px}.br{display:flex;align-items:center;gap:14px}.kids{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-left:3px solid var(--mint);border-radius:14px;padding:6px 0 6px 16px}
+.node{background:var(--panel);border:2px solid rgba(159,224,196,.3);border-radius:12px;padding:6px 14px;font-weight:800;font-size:18px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.node:hover,.node.sel{border-color:var(--yellow);color:var(--yellow);transform:translateY(-2px)}
+.row{display:flex;justify-content:center;gap:16px}
+#treeInfo{min-height:96px}
+
+/* conjuntos anidados */
+.sets{position:relative;width:560px;height:400px}
+.set{position:absolute;border:3px solid;border-radius:26px;transition:all .3s;padding:8px 14px;font-weight:800;font-size:18px}
+.set.on{box-shadow:0 0 0 4px rgba(246,215,118,.35) inset;background:rgba(246,215,118,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--panel);border:2px solid rgba(238,245,241,.2);color:var(--chalk);border-radius:10px;padding:8px 14px;font-size:20px;font-weight:800}
+.chip.sel{border-color:var(--yellow);color:var(--yellow)}
+
+/* criba */
+.sieve{display:grid;grid-template-columns:repeat(10,52px);gap:6px}
+.sieve div{height:44px;border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;transition:all .3s}
+.sieve .x{opacity:.25;text-decoration:line-through}
+.sieve .p{background:var(--mint);color:#16211C}
+.sieve .one{opacity:.35}
+
+/* tarjetas que giran */
+.flip{perspective:900px;height:150px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.flip .fa{background:var(--panel);border:2px solid rgba(159,224,196,.3)}
+.flip .fb{background:#3A4F46;border:2px solid var(--mint);transform:rotateY(180deg)}
+.flip .fa b{font-family:Caveat,cursive;font-size:40px;color:var(--mint)}
+.flip .fb p{font-size:20px}
+
+/* quiz */
+.q{display:none}.q.on{display:block}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.opt{background:var(--panel);border:2px solid rgba(238,245,241,.18);border-radius:12px;padding:14px 18px;font-size:22px;font-weight:700;color:var(--chalk);text-align:left}
+.opt.ok{border-color:var(--mint);background:rgba(95,191,153,.25)}
+.opt.bad{border-color:var(--coral);background:rgba(244,162,140,.18)}
+.fb{margin-top:16px;font-size:20px;min-height:60px}
+.qnav{display:flex;gap:8px;margin-top:6px}
+.qnav span{width:30px;height:30px;border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;cursor:pointer}
+.qnav span.cur{outline:2px solid var(--yellow)} .qnav span.ok{background:var(--mint2)} .qnav span.bad{background:#B66A57}
+
+table.ladder{border-collapse:collapse;font-size:22px;font-weight:800}
+table.ladder td{padding:4px 14px;text-align:center}
+table.ladder td.div{border-left:3px solid var(--mint);color:var(--yellow)}
+
+.tree{margin-top:2px}.br{display:flex;align-items:center;gap:14px}.kids{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-left:3px solid var(--mint);border-radius:14px;padding:6px 0 6px 16px}
+.node{background:var(--panel);border:2px solid rgba(246,215,118,.3);border-radius:12px;padding:6px 14px;font-weight:800;font-size:19px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.node:hover,.node.sel{border-color:var(--yellow);color:var(--yellow)}
+.chip{cursor:pointer}
+.step{display:block;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<!-- 1 PORTADA -->
+<section class="slide" style="justify-content:center">
+  <div class="cover-eq" style="left:70px;top:40px">H₂O</div>
+  <div class="cover-eq" style="right:90px;bottom:110px">%m/m = (soluto / disolución) × 100</div>
+  <div class="cover-eq" style="right:120px;top:70px">NaCl</div>
+  <div class="kicker">Química · Unidad 1 · Temas básicos · Sesión 1</div>
+  <h1 style="margin:14px 0 10px">Sustancias puras<br>y mezclas</h1>
+  <div class="chalk-line"></div>
+  <p class="dim">Guía CONAMAT, páginas 476 a 483</p>
+  <p class="note" style="margin-top:40px">Usa ← → (o los botones de abajo) para avanzar. La tecla F pone pantalla completa.</p>
+</section>
+
+<!-- 2 RUTA -->
+<section class="slide">
+  <div class="kicker">Lo que veremos hoy</div>
+  <h2>Ruta de la clase</h2>
+  <div class="grid2" style="margin-top:10px">
+    <div class="card"><span class="pill">1</span><h3 style="margin-top:10px">Sustancias puras</h3><p class="dim">Elemento, compuesto y molécula.</p></div>
+    <div class="card"><span class="pill">2</span><h3 style="margin-top:10px">Mezclas</h3><p class="dim">Características, soluto y solvente.</p></div>
+    <div class="card"><span class="pill">3</span><h3 style="margin-top:10px">Clasificación de las mezclas</h3><p class="dim">Por cómo se ven, por el tamaño de sus partículas y por la cantidad de soluto.</p></div>
+    <div class="card"><span class="pill">4</span><h3 style="margin-top:10px">Concentración</h3><p class="dim">% masa-masa, % volumen-volumen y % masa-volumen.</p></div>
+  </div>
+  <p style="margin-top:26px">Al final: <span class="yellow">8 reactivos tipo examen</span> para practicar.</p>
+</section>
+
+<!-- 3 MAPA -->
+<section class="slide">
+  <div class="kicker">Parte 1 · El mapa de hoy</div>
+  <h2>Cómo se clasifica la materia</h2>
+  <p>Da clic en cada cuadro:</p>
+  <div class="tree" style="margin-top:16px">
+    <div class="br"><div class="node" data-k="MAT">Materia</div>
+      <div class="kids">
+        <div class="br"><div class="node" data-k="SP">Sustancias puras</div>
+          <div class="kids"><div class="node" data-k="EL">Elementos</div><div class="node" data-k="CO">Compuestos</div></div></div>
+        <div class="br"><div class="node" data-k="MZ">Mezclas</div>
+          <div class="kids"><div class="node" data-k="HO">Homogéneas</div><div class="node" data-k="HE">Heterogéneas</div></div></div>
+      </div></div>
+  </div>
+  <div class="card" id="mapInfo" style="margin-top:18px;min-height:110px"><p class="dim">Selecciona un cuadro.</p></div>
+</section>
+
+<!-- 4 PARTÍCULAS -->
+<section class="slide">
+  <div class="kicker">Parte 1 · Sustancias puras</div>
+  <h2>Elemento, compuesto y mezcla vistos por dentro</h2>
+  <div class="grid2" style="grid-template-columns:repeat(4,1fr);gap:16px">
+    <div class="card" style="text-align:center"><svg id="pz1" viewBox="0 0 200 160" width="200" height="160"></svg><h3 class="mint">Elemento</h3><p style="font-size:17px">Un solo tipo de átomo. Ej.: hierro (Fe).</p></div>
+    <div class="card" style="text-align:center"><svg id="pz2" viewBox="0 0 200 160" width="200" height="160"></svg><h3 class="mint">Elemento en moléculas</h3><p style="font-size:17px">Átomos iguales unidos. Ej.: oxígeno (O₂).</p></div>
+    <div class="card" style="text-align:center"><svg id="pz3" viewBox="0 0 200 160" width="200" height="160"></svg><h3 class="yellow">Compuesto</h3><p style="font-size:17px">Átomos diferentes unidos químicamente. Ej.: agua (H₂O).</p></div>
+    <div class="card" style="text-align:center"><svg id="pz4" viewBox="0 0 200 160" width="200" height="160"></svg><h3 class="coral">Mezcla</h3><p style="font-size:17px">Sustancias juntas pero sin unirse. Ej.: aire.</p></div>
+  </div>
+  <div class="grid3" style="margin-top:18px">
+    <div class="card"><p style="font-size:18px"><b class="mint">Elemento:</b> no se separa en algo más sencillo ni por métodos físicos ni químicos (solo nucleares).</p></div>
+    <div class="card"><p style="font-size:18px"><b class="yellow">Compuesto:</b> composición fija; solo se separa con una <b>reacción química</b>.</p></div>
+    <div class="card"><p style="font-size:18px"><b>Molécula:</b> la partícula más pequeña de una sustancia pura que puede sufrir cambios químicos.</p></div>
+  </div>
+</section>
+
+<!-- 5 CLASIFICADOR FÓRMULAS -->
+<section class="slide">
+  <div class="kicker">Parte 1 · Practica</div>
+  <h2>¿Elemento o compuesto?</h2>
+  <p>Truco: cuenta <b>cuántos símbolos diferentes</b> tiene la fórmula. Un símbolo empieza con mayúscula.</p>
+  <div style="display:flex;gap:30px;margin-top:18px">
+    <div style="flex:1">
+      <div class="chips" id="fChips"></div>
+      <div class="card" id="fInfo" style="margin-top:16px;min-height:150px"><p class="dim">Selecciona una fórmula.</p></div>
+    </div>
+    <div class="card hl" style="width:430px">
+      <h3 class="yellow">Pregunta trampa</h3>
+      <p>O₂ y O₃ tienen <b>varios átomos</b>, pero todos son de oxígeno.</p>
+      <p style="margin-top:10px">Son <b class="mint">moléculas de un elemento</b>, no compuestos.</p>
+      <p style="margin-top:10px">Para ser compuesto se necesitan <b>al menos dos elementos diferentes</b>: CO, NH₃, NaCl.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 MEZCLAS -->
+<section class="slide">
+  <div class="kicker">Parte 2 · Mezclas</div>
+  <h2>¿Qué hace diferente a una mezcla?</h2>
+  <div class="grid2">
+    <div class="card hl">
+      <p>✔ Sus componentes se unen <b>físicamente</b> y <b>conservan sus propiedades</b> originales.</p>
+      <p style="margin-top:8px">✔ Su composición <b>puede variar</b> (más o menos de cada uno).</p>
+      <p style="margin-top:8px">✔ Sus propiedades dependen de su composición.</p>
+      <p style="margin-top:8px">✔ Se separan por <b>métodos físicos</b> (evaporación, destilación) o <b>mecánicos</b> (tamizado, imán).</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <svg viewBox="0 0 370 250" width="370" height="250">
+        <path d="M70 40 V210 Q70 230 90 230 H230 Q250 230 250 210 V40" fill="rgba(156,201,242,.22)" stroke="#EEF5F1" stroke-width="4"/>
+        <g id="saltDots"></g>
+        <text x="270" y="120" fill="#9CC9F2" font-size="20" font-weight="800">agua</text>
+        <text x="270" y="145" fill="#B9C9C1" font-size="16">solvente</text>
+        <text x="0" y="60" fill="#F6D776" font-size="20" font-weight="800">sal</text>
+        <text x="0" y="85" fill="#B9C9C1" font-size="16">soluto</text>
+      </svg>
+      <p style="font-size:19px"><b class="mint">Soluto:</b> lo que se disuelve, casi siempre en menor cantidad.<br><b class="blue">Solvente (disolvente):</b> donde se disuelve, en mayor cantidad.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 TRES CLASIFICACIONES -->
+<section class="slide">
+  <div class="kicker">Parte 3 · Clasificación de las mezclas</div>
+  <h2>Tres maneras de clasificarlas</h2>
+  <div class="grid3">
+    <div class="card"><span class="pill">a</span><h3 style="margin-top:8px">Por lo que se ve</h3><p>Homogéneas<br>Heterogéneas</p></div>
+    <div class="card"><span class="pill">b</span><h3 style="margin-top:8px">Por el tamaño de las partículas del soluto</h3><p>Soluciones<br>Coloides<br>Suspensiones</p></div>
+    <div class="card"><span class="pill">c</span><h3 style="margin-top:8px">Por la cantidad de soluto disuelto</h3><p>Diluidas<br>Concentradas<br>Saturadas<br>Sobresaturadas</p></div>
+  </div>
+  <p class="note" style="margin-top:20px">Una misma mezcla puede tener las tres etiquetas a la vez. Por ejemplo, el agua de mar es homogénea, es una solución y es concentrada.</p>
+</section>
+
+<!-- 8 HOMOGÉNEA / HETEROGÉNEA -->
+<section class="slide">
+  <div class="kicker">Parte 3 · a) Por lo que se ve</div>
+  <h2>Homogénea o heterogénea</h2>
+  <div class="grid2" style="gap:20px">
+    <div class="card"><h3 class="mint">Homogénea</h3><p>No se distinguen sus fases a simple vista: <b>una sola fase</b>, igual en todas partes.</p><p class="dim">Gasolina, latón, enjuague bucal, suero salino, aire.</p></div>
+    <div class="card"><h3 class="coral">Heterogénea</h3><p>Se distinguen sus fases a simple vista: <b>dos o más fases</b>.</p><p class="dim">Huevo con jamón, pizza, aderezo italiano, agua con aceite.</p></div>
+  </div>
+  <div id="hhBox" style="margin-top:16px"></div>
+</section>
+
+<!-- 9 SOLUCIÓN / COLOIDE / SUSPENSIÓN -->
+<section class="slide">
+  <div class="kicker">Parte 3 · b) Por el tamaño de las partículas</div>
+  <h2>Solución, coloide y suspensión</h2>
+  <p>Da clic en cada vaso para encender la linterna:</p>
+  <div style="display:flex;gap:26px;margin-top:10px">
+    <div class="card beaker" data-b="0" style="flex:1;text-align:center;cursor:pointer"><svg viewBox="0 0 260 170" width="260" height="170" class="bk"></svg><h3 class="mint">Solución</h3><p style="font-size:18px">0.1 a 1 nm · transparente<br>No se filtra · no sedimenta</p><p class="note">Agua de mar, refresco</p></div>
+    <div class="card beaker" data-b="1" style="flex:1;text-align:center;cursor:pointer"><svg viewBox="0 0 260 170" width="260" height="170" class="bk"></svg><h3 class="yellow">Coloide</h3><p style="font-size:18px">1 a 100 nm · translúcido<br>No se filtra · no sedimenta</p><p class="note">Leche, gelatina, mayonesa, niebla</p></div>
+    <div class="card beaker" data-b="2" style="flex:1;text-align:center;cursor:pointer"><svg viewBox="0 0 260 170" width="260" height="170" class="bk"></svg><h3 class="coral">Suspensión</h3><p style="font-size:18px">Más de 100 nm · se ve a simple vista<br>Se filtra · sedimenta</p><p class="note">Jugo de frutas, antiácido</p></div>
+  </div>
+  <div class="card" id="bkInfo" style="margin-top:14px;min-height:64px"><p class="dim">Selecciona un vaso.</p></div>
+</section>
+
+<!-- 10 DILUIDA → SOBRESATURADA -->
+<section class="slide">
+  <div class="kicker">Parte 3 · c) Por la cantidad de soluto</div>
+  <h2>Agrega sal a 100 mL de agua (20 °C)</h2>
+  <div style="display:flex;gap:40px;align-items:center">
+    <svg id="satSvg" viewBox="0 0 320 300" width="320" height="300"></svg>
+    <div style="flex:1">
+      <p>Gramos de sal: <input type="range" id="satR" min="0" max="50" value="5" style="width:300px;vertical-align:middle"> <b id="satV">5 g</b></p>
+      <div style="display:flex;gap:6px;margin:16px 0" id="satScale"></div>
+      <div class="card hl" id="satInfo" style="min-height:140px"></div>
+      <p class="note" style="margin-top:12px">A 20 °C se disuelven como máximo unos 36 g de sal de mesa en 100 mL de agua.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 FÓRMULAS -->
+<section class="slide">
+  <div class="kicker">Parte 4 · Concentración</div>
+  <h2>Tres fórmulas, la misma idea</h2>
+  <p>Siempre es <b>(cuánto soluto) ÷ (cuánta disolución) × 100</b>. Solo cambian las unidades.</p>
+  <div class="grid3" style="margin-top:18px">
+    <div class="card"><h3 class="mint">% masa-masa</h3><p class="math" style="font-size:20px;white-space:nowrap">%m/m = <span class="fr"><span>g de soluto</span><span>g de disolución</span></span> × 100</p></div>
+    <div class="card"><h3 class="mint">% volumen-volumen</h3><p class="math" style="font-size:20px;white-space:nowrap">%v/v = <span class="fr"><span>mL de soluto</span><span>mL de disolución</span></span> × 100</p></div>
+    <div class="card"><h3 class="mint">% masa-volumen</h3><p class="math" style="font-size:20px;white-space:nowrap">%m/v = <span class="fr"><span>g de soluto</span><span>mL de disolución</span></span> × 100</p></div>
+  </div>
+  <div class="card hl" style="margin-top:18px"><p><b class="yellow">¡Ojo!</b> La <b>disolución</b> es todo junto: <b>disolución = soluto + solvente</b>. El error más común es dividir solo entre el solvente.</p></div>
+</section>
+
+<!-- 12 EJEMPLO PASO A PASO -->
+<section class="slide">
+  <div class="kicker">Parte 4 · Ejemplos paso a paso</div>
+  <h2>Dos problemas tipo examen</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>1. Se disuelven 40 g de azúcar en 160 g de agua. ¿Cuál es el %m/m?</h3>
+      <p class="step"><span class="pill">1</span> Soluto = 40 g; solvente = 160 g</p>
+      <p class="step"><span class="pill">2</span> Disolución = 40 + 160 = <b class="yellow">200 g</b></p>
+      <p class="step"><span class="pill">3</span> %m/m = <span class="fr math"><span>40</span><span>200</span></span> × 100 = <b class="mint" style="font-size:28px">20 %</b></p>
+    </div>
+    <div class="card">
+      <h3>2. Una botella de 750 mL dice "12 % vol." ¿Cuántos mL de alcohol tiene?</h3>
+      <p class="step"><span class="pill">1</span> Despeja: soluto = <span class="fr math"><span>% × disolución</span><span>100</span></span></p>
+      <p class="step"><span class="pill">2</span> Sustituye: <span class="fr math"><span>12 × 750</span><span>100</span></span> = <span class="fr math"><span>9000</span><span>100</span></span></p>
+      <p class="step"><span class="pill">3</span> Resultado: <b class="mint" style="font-size:28px">90 mL de alcohol</b></p>
+    </div>
+  </div>
+  <div style="margin-top:auto"><button class="btn" data-next-step>Siguiente paso</button> <span class="note">o presiona →</span></div>
+</section>
+
+<!-- 13 CALCULADORA -->
+<section class="slide">
+  <div class="kicker">Parte 4 · Calculadora</div>
+  <h2>Practica con tus propios datos</h2>
+  <div class="grid2">
+    <div class="card">
+      <p>Tipo: <select id="cType" class="field" style="width:150px"><option value="mm">% m/m</option><option value="vv">% v/v</option><option value="mv">% m/v</option></select></p>
+      <p style="margin-top:12px">Soluto: <input class="field" id="cSo" value="25"> <span id="uSo">g</span></p>
+      <p style="margin-top:12px">Solvente: <input class="field" id="cSv" value="225"> <span id="uSv">g</span></p>
+      <p style="margin-top:16px"><button class="btn" id="cGo">Calcular</button></p>
+      <p class="note" style="margin-top:12px">En % m/v el solvente se da en mL y, como en la guía, se toma su volumen como el de la disolución.</p>
+    </div>
+    <div class="card hl" id="cOut" style="font-size:22px"></div>
+  </div>
+</section>
+
+<!-- 14 PRÁCTICA -->
+<section class="slide">
+  <div class="kicker">Práctica tipo examen</div>
+  <h2 style="margin-bottom:6px">Reactivos</h2>
+  <div class="qnav" id="qnav"></div>
+  <div id="quiz" style="margin-top:18px"></div>
+</section>
+
+<!-- 15 CIERRE -->
+<section class="slide">
+  <div class="kicker">Cierre</div>
+  <h2>Lo que hay que llevarse hoy</h2>
+  <div class="grid2">
+    <div class="card"><p>✔ Elemento: un solo tipo de átomo (aunque esté en moléculas, como O₂).</p><p>✔ Compuesto: dos o más elementos unidos químicamente, composición fija.</p><p>✔ Mezcla: se unen físicamente, conservan sus propiedades y se separan por métodos físicos.</p></div>
+    <div class="card"><p>✔ Homogénea = una fase; heterogénea = fases visibles.</p><p>✔ Solución &lt; 1 nm, coloide 1–100 nm (efecto Tyndall), suspensión &gt; 100 nm (sedimenta).</p><p>✔ Concentración = soluto ÷ disolución × 100, y disolución = soluto + solvente.</p></div>
+  </div>
+  <div class="card hl" style="margin-top:20px"><h3 class="yellow">Para la siguiente clase de Química</h3><p>Leer las páginas 483 a 488 de la guía: <b>el átomo y los modelos atómicos</b>.</p></div>
+</section>
+
+<div id="bar">
+  <a id="home" href="../" title="Volver a Química" style="display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);color:#EEF5F1;width:38px;height:38px;border-radius:10px;font-size:18px;text-decoration:none">⌂</a>
+  <button id="prev" title="Anterior">←</button>
+  <button id="next" title="Siguiente">→</button>
+  <div id="count"></div>
+  <div id="progress"><i></i></div>
+  <div id="stepHint"></div>
+  <button id="fs" title="Pantalla completa">⛶</button>
+</div>
+</div></div>
+<script>
+/* ================= navegación ================= */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1300,innerHeight/740);stage.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+function hidden(){return [...slides[cur].querySelectorAll('.step:not(.shown)')]}
+function show(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('count').textContent=`${cur+1} / ${slides.length}`;
+  document.querySelector('#progress i').style.width=((cur+1)/slides.length*100)+'%';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}hint();
+}
+function hint(){const h=hidden().length;document.getElementById('stepHint').textContent=h?`${h} paso(s) por mostrar`:''}
+function next(){const h=hidden();if(h.length){h[0].classList.add('shown');hint()}else show(cur+1)}
+function prev(){show(cur-1)}
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+document.querySelectorAll('[data-next-step]').forEach(b=>b.onclick=()=>{const h=hidden();if(h.length){h[0].classList.add('shown');hint()}});
+document.getElementById('fs').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  else if(e.key==='f'||e.key==='F')document.getElementById('fs').click();
+});
+let start=NaN;try{start=parseInt(location.hash.slice(1))}catch(e){}show(isNaN(start)?0:start-1);
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
+const neg=x=>String(x).replace('-','−');
+
+
+
+/* ===== 3 mapa ===== */
+(function(){
+  const I={MAT:['Materia','Todo lo que tiene masa y ocupa un lugar en el espacio. Se divide en sustancias puras y mezclas.'],
+  SP:['Sustancia pura','Composición fija y definida, con propiedades propias. Hay dos tipos: elementos y compuestos.'],
+  EL:['Elemento','Un solo tipo de átomo. No se separa en sustancias más sencillas ni por métodos físicos ni químicos, solo nucleares. Ej.: Cu, Ag, Au, S, C, P.'],
+  CO:['Compuesto','Dos o más tipos de átomos unidos químicamente, con composición fija. Solo se separa por medios químicos. Ej.: H₂O, NaCl, glucosa (C₆H₁₂O₆).'],
+  MZ:['Mezcla','Dos o más sustancias unidas físicamente; cada una conserva sus propiedades y la composición puede variar.'],
+  HO:['Mezcla homogénea','Una sola fase: no se distinguen sus componentes a simple vista. Ej.: aire, gasolina, latón.'],
+  HE:['Mezcla heterogénea','Se distinguen sus fases a simple vista. Ej.: pizza, agua con aceite, ensalada.']};
+  document.querySelectorAll('[data-k]').forEach(n=>n.onclick=()=>{document.querySelectorAll('[data-k]').forEach(x=>x.classList.remove('sel'));n.classList.add('sel');
+    const [t,d]=I[n.dataset.k];document.getElementById('mapInfo').innerHTML=`<h3 class="yellow">${t}</h3><p>${d}</p>`});
+})();
+
+/* ===== 4 dibujos de partículas ===== */
+(function(){
+  const C={Fe:'#B9C9C1',O:'#F4A28C',H:'#EEF5F1',N:'#9CC9F2'};
+  const at=(x,y,e,r=13)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${C[e]}" stroke="#1E2924" stroke-width="2"/>`;
+  const box=s=>`<rect x="4" y="4" width="192" height="152" rx="12" fill="rgba(30,41,36,.6)" stroke="rgba(238,245,241,.2)"/>`+s;
+  let a='';[[40,40],[80,40],[120,40],[160,40],[40,80],[80,80],[120,80],[160,80],[40,120],[80,120],[120,120],[160,120]].forEach(p=>a+=at(p[0],p[1],'Fe'));
+  document.getElementById('pz1').innerHTML=box(a);
+  let b='';[[45,40],[130,50],[60,110],[150,115],[100,80]].forEach(p=>b+=at(p[0],p[1],'O')+at(p[0]+22,p[1],'O'));
+  document.getElementById('pz2').innerHTML=box(b);
+  let c='';[[50,45],[140,50],[60,115],[150,118],[100,82]].forEach(p=>c+=at(p[0],p[1],'O',14)+at(p[0]-17,p[1]+13,'H',8)+at(p[0]+17,p[1]+13,'H',8));
+  document.getElementById('pz3').innerHTML=box(c);
+  let d='';[[45,40,'N'],[130,45,'N'],[80,110,'N'],[160,120,'N']].forEach(p=>d+=at(p[0],p[1],'N')+at(p[0]+22,p[1],'N'));
+  [[95,70],[30,115]].forEach(p=>d+=at(p[0],p[1],'O')+at(p[0]+22,p[1],'O'));
+  document.getElementById('pz4').innerHTML=box(d);
+})();
+
+/* ===== 5 fórmulas ===== */
+(function(){
+  const F=[['O₂','E','Solo tiene oxígeno: es una molécula de un elemento.'],['CO','C','Carbono y oxígeno: dos elementos diferentes, compuesto (monóxido de carbono).'],
+  ['Fe','E','Hierro: un solo elemento.'],['NH₃','C','Nitrógeno e hidrógeno: compuesto (amoniaco).'],['Cl₂','E','Solo cloro: molécula de un elemento.'],
+  ['NaCl','C','Sodio y cloro: compuesto (sal común).'],['O₃','E','Ozono: tres átomos, pero todos de oxígeno. Es un elemento.'],['H₂O','C','Hidrógeno y oxígeno: compuesto (agua).'],
+  ['Au','E','Oro: un solo elemento.'],['CO₂','C','Carbono y oxígeno: compuesto (dióxido de carbono).']];
+  const box=document.getElementById('fChips');
+  F.forEach(f=>{const b=document.createElement('button');b.className='chip';b.textContent=f[0];b.style.fontSize='24px';box.appendChild(b);
+    b.onclick=()=>{box.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');
+      document.getElementById('fInfo').innerHTML=`<p style="font-size:30px;font-weight:800">${f[0]}</p><p style="margin:8px 0">¿Elemento o compuesto?</p><button class="btn" data-a="E">Elemento</button> <button class="btn ghost" data-a="C">Compuesto</button><p id="fFb" style="margin-top:10px"></p>`;
+      document.querySelectorAll('#fInfo [data-a]').forEach(x=>x.onclick=()=>{const ok=x.dataset.a===f[1];
+        document.getElementById('fFb').innerHTML=`<b class="${ok?'mint':'coral'}">${ok?'¡Correcto!':'No.'}</b> ${f[2]}`})}});
+})();
+
+/* ===== 6 puntitos de sal ===== */
+(function(){let h='';for(let i=0;i<34;i++){const x=85+Math.random()*150,y=60+Math.random()*160;h+=`<circle cx="${x}" cy="${y}" r="4" fill="#F6D776" opacity=".9"/>`}document.getElementById('saltDots').innerHTML=h})();
+
+/* ===== 8 homogénea / heterogénea ===== */
+(function(){
+  const E=[['Agua con aceite','HE','Se ven dos capas: el aceite flota sobre el agua.'],['Aire','HO','No se distinguen sus gases: una sola fase.'],
+  ['Latón (cobre + zinc)','HO','Es una aleación: se ve igual en todas partes.'],['Ensalada','HE','Se distingue cada ingrediente.'],
+  ['Agua de mar','HO','La sal está disuelta: no se ve.'],['Granola con leche','HE','Se ven los pedazos de granola.'],
+  ['Gasolina','HO','Mezcla de hidrocarburos en una sola fase.'],['Arena con agua','HE','La arena se ve y se va al fondo.']];
+  let i=0,ok=0;const box=document.getElementById('hhBox');
+  function render(){if(i>=E.length){box.innerHTML=`<div class="card hl" style="text-align:center"><p style="font-size:28px;font-weight:800" class="mint">${ok} de ${E.length} correctas</p><button class="btn" id="hhR" style="margin-top:10px">Repetir</button></div>`;document.getElementById('hhR').onclick=()=>{i=0;ok=0;render()};return}
+    const e=E[i];box.innerHTML=`<div class="card" style="display:flex;align-items:center;gap:18px"><span class="note">${i+1}/${E.length}</span><p style="font-size:26px;font-weight:800;flex:1">${e[0]}</p><button class="btn" data-a="HO">Homogénea</button><button class="btn ghost" data-a="HE">Heterogénea</button></div><p id="hhFb" style="margin-top:10px;min-height:34px"></p>`;
+    box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const g=b.dataset.a===e[1];if(g)ok++;box.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);
+      document.getElementById('hhFb').innerHTML=`<b class="${g?'mint':'coral'}">${g?'¡Correcto!':'No.'}</b> ${e[2]} <button class="btn" id="hhN" style="margin-left:10px;padding:4px 14px;font-size:16px">Siguiente →</button>`;
+      document.getElementById('hhN').onclick=()=>{i++;render()}})}
+  render();
+})();
+
+/* ===== 9 vasos y linterna ===== */
+(function(){
+  const T=['La luz atraviesa sin verse el haz: las partículas son tan pequeñas que no la desvían.',
+  'Se ve el camino de la luz dentro del vaso: es el <b class="yellow">efecto Tyndall</b>, típico de los coloides.',
+  'Las partículas grandes bloquean la luz y con el tiempo se van al fondo (sedimentan).'];
+  const fill=['rgba(156,201,242,.25)','rgba(238,245,241,.35)','rgba(201,162,122,.45)'];
+  function draw(svg,k,on){let h=`<path d="M70 30 V140 Q70 155 85 155 H175 Q190 155 190 140 V30" fill="${fill[k]}" stroke="#EEF5F1" stroke-width="3"/>`;
+    if(k===2){for(let j=0;j<14;j++)h+=`<circle cx="${80+Math.random()*100}" cy="${on?140+Math.random()*10:50+Math.random()*95}" r="5" fill="#8B6B4A"/>`}
+    if(k===1){for(let j=0;j<40;j++)h+=`<circle cx="${75+Math.random()*110}" cy="${35+Math.random()*115}" r="1.6" fill="#EEF5F1" opacity=".7"/>`}
+    h+=`<rect x="0" y="80" width="34" height="22" rx="4" fill="#B9C9C1"/>`;
+    if(on){h+=`<polygon points="34,84 ${k===2?120:260},${k===2?78:70} ${k===2?120:260},${k===2?104:112} 34,98" fill="#F6D776" opacity="${k===0?0.08:k===1?0.55:0.35}"/>`;
+      if(k===0)h+=`<polygon points="190,84 260,78 260,104 190,98" fill="#F6D776" opacity=".45"/><polygon points="34,84 70,83 70,99 34,98" fill="#F6D776" opacity=".45"/>`}
+    svg.innerHTML=h}
+  const svgs=[...document.querySelectorAll('.bk')];svgs.forEach((s,k)=>draw(s,k,false));
+  document.querySelectorAll('.beaker').forEach(b=>b.onclick=()=>{const k=+b.dataset.b;svgs.forEach((s,j)=>draw(s,j,j===k));
+    document.querySelectorAll('.beaker').forEach(x=>x.classList.toggle('hl',x===b));document.getElementById('bkInfo').innerHTML=`<p>${T[k]}</p>`});
+})();
+
+/* ===== 10 saturación ===== */
+(function(){
+  const r=document.getElementById('satR'),svg=document.getElementById('satSvg'),MAX=36;
+  const L=[['Diluida',0,12,'Hay poco soluto: dominan las propiedades del agua.'],['Concentrada',12,36,'Hay bastante sal disuelta, pero el agua todavía puede disolver más.'],
+  ['Saturada',36,37,'Tiene la máxima cantidad de soluto que se puede disolver a esta temperatura.'],['Sobresaturada',37,99,'Tiene más soluto que una saturada.']];
+  document.getElementById('satScale').innerHTML=L.map(l=>`<span class="pill" data-l="${l[0]}" style="opacity:.35">${l[0]}</span>`).join('');
+  const pts=[...Array(60)].map(()=>[70+Math.random()*180,60+Math.random()*190]);
+  function up(){const g=+r.value;document.getElementById('satV').textContent=g+' g';
+    const dis=Math.min(g,MAX),ex=Math.max(0,g-MAX);
+    let h=`<path d="M50 30 V250 Q50 280 80 280 H240 Q270 280 270 250 V30" fill="rgba(156,201,242,${0.15+dis/MAX*0.25})" stroke="#EEF5F1" stroke-width="4"/>`;
+    for(let k=0;k<Math.round(dis*1.6);k++)h+=`<circle cx="${pts[k%60][0]}" cy="${pts[k%60][1]}" r="2.5" fill="#F6D776" opacity=".6"/>`;
+    for(let k=0;k<ex;k++)h+=`<rect x="${70+(k*23)%170}" y="${262-Math.floor(k*23/170)*9}" width="10" height="8" fill="#EEF5F1" transform="rotate(20 ${75+(k*23)%170} ${266})"/>`;
+    svg.innerHTML=h;
+    let lab=g===MAX?L[2]:g<12?L[0]:g<MAX?L[1]:null;
+    document.querySelectorAll('#satScale .pill').forEach(p=>p.style.opacity=lab&&p.dataset.l===lab[0]?1:.35);
+    const info=document.getElementById('satInfo');
+    if(lab)info.innerHTML=`<h3 class="mint">${lab[0]}</h3><p>${lab[3]}</p>`;
+    else info.innerHTML=`<h3 class="coral">Ya no se disuelve más</h3><p>A 20 °C la solución quedó <b>saturada</b> y los ${ex} g de más se quedan en el fondo. Para lograr una <b>sobresaturada</b> hay que calentar el agua para disolver más sal y enfriarla con mucho cuidado.</p>`}
+  r.oninput=up;up();
+})();
+
+/* ===== 13 calculadora ===== */
+(function(){
+  const t=document.getElementById('cType');
+  function units(){const v=t.value;document.getElementById('uSo').textContent=v==='vv'?'mL':'g';document.getElementById('uSv').textContent=v==='mm'?'g':'mL'}
+  t.onchange=units;units();
+  document.getElementById('cGo').onclick=()=>{const so=parseFloat(document.getElementById('cSo').value),sv=parseFloat(document.getElementById('cSv').value),v=t.value,out=document.getElementById('cOut');
+    if(!(so>0)||!(sv>0)){out.innerHTML='<p class="coral">Escribe números mayores que 0.</p>';return}
+    const uS=v==='vv'?'mL':'g',uD=v==='mm'?'g':'mL',name={mm:'%m/m',vv:'%v/v',mv:'%m/v'}[v];
+    const dis=v==='mv'?sv:so+sv,p=so/dis*100,f=x=>(+x.toFixed(2)).toString();
+    out.innerHTML=`<p><span class="pill">1</span> Soluto = ${f(so)} ${uS}</p>`+
+      (v==='mv'?`<p style="margin-top:8px"><span class="pill">2</span> Disolución ≈ ${f(sv)} mL</p>`:`<p style="margin-top:8px"><span class="pill">2</span> Disolución = ${f(so)} + ${f(sv)} = <b class="yellow">${f(dis)} ${uD}</b></p>`)+
+      `<p class="math" style="margin-top:8px"><span class="pill">3</span> ${name} = <span class="fr"><span>${f(so)}</span><span>${f(dis)}</span></span> × 100</p>`+
+      `<p style="margin-top:10px;font-size:34px;font-weight:800" class="mint">${f(p)} %</p>`};
+  document.getElementById('cGo').click();
+})();
+
+/* ================= 16 quiz ================= */
+(function(){
+  const Q=[
+  ['¿Cuál de las siguientes sustancias es un compuesto?',['O₂','Fe','NH₃','O₃'],2,'El amoniaco (NH₃) tiene dos elementos diferentes: nitrógeno e hidrógeno. O₂ y O₃ solo tienen oxígeno y Fe es hierro.'],
+  ['Sustancia que no se puede separar en otras más sencillas ni por métodos físicos ni químicos:',['Compuesto','Elemento','Mezcla','Solución'],1,'El elemento tiene un solo tipo de átomo; solo se podría transformar por métodos nucleares.'],
+  ['Es una característica de las mezclas:',['Tienen composición fija','Solo se separan por métodos químicos','Siempre tienen una sola fase','Sus componentes conservan sus propiedades'],3,'En una mezcla los componentes se unen físicamente, conservan sus propiedades y se separan por métodos físicos.'],
+  ['Es una mezcla heterogénea:',['Aire','Agua de mar','Latón','Agua con aceite'],3,'En el agua con aceite se ven dos fases. Las otras tres se ven iguales en todas partes.'],
+  ['Mezcla cuyas partículas miden entre 1 y 100 nm y presenta el efecto Tyndall:',['Solución','Suspensión','Coloide','Compuesto'],2,'Los coloides (leche, gelatina, niebla) dispersan la luz: se ve el haz al atravesarlos.'],
+  ['Solución que contiene la máxima cantidad de soluto que se puede disolver a cierta temperatura:',['Diluida','Concentrada','Saturada','Sobresaturada'],2,'En la saturada ya no se disuelve más soluto a esa temperatura.'],
+  ['Se disuelven 30 g de sal en 120 g de agua. ¿Cuál es el %m/m de la disolución?',['20 %','25 %','30 %','15 %'],0,'Disolución = 30 + 120 = 150 g. %m/m = 30/150 × 100 = 20 %. Si divides solo entre el agua (120) te sale 25 %, que es el error típico.'],
+  ['Un enjuague bucal de 500 mL tiene 22 % en volumen de alcohol. ¿Cuántos mL de alcohol contiene?',['220 mL','22 mL','390 mL','110 mL'],3,'Soluto = (22 × 500) / 100 = 11000 / 100 = 110 mL.']];
+  const box=document.getElementById('quiz'),nav=document.getElementById('qnav');let qi=0;const st=Q.map(()=>null);
+  function render(){nav.innerHTML=Q.map((_,i)=>`<span class="${i===qi?'cur ':''}${st[i]===true?'ok':st[i]===false?'bad':''}" data-i="${i}">${i+1}</span>`).join('');
+    nav.querySelectorAll('span').forEach(s=>s.onclick=()=>{qi=+s.dataset.i;render()});
+    const [t,o,ok,ex]=Q[qi];
+    box.innerHTML=`<p style="font-size:28px;font-weight:800">${qi+1}. ${t}</p><div class="opts">${o.map((x,i)=>`<button class="opt" data-i="${i}"><b class="mint">${'abcd'[i]})</b> ${x}</button>`).join('')}</div><div class="fb" id="qfb"></div>
+    <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" id="qp">← Anterior</button><button class="btn" id="qn">Siguiente →</button><span class="note" style="margin-left:auto;align-self:center">Aciertos: ${st.filter(x=>x===true).length} / ${Q.length}</span></div>`;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===ok)x.classList.add('ok')});
+      if(i!==ok)b.classList.add('bad');if(st[qi]===null)st[qi]=i===ok;
+      document.getElementById('qfb').innerHTML=`<b class="${i===ok?'mint':'coral'}">${i===ok?'¡Correcto!':'Casi.'}</b> ${ex}`;
+      nav.innerHTML='';render2()});
+    document.getElementById('qp').onclick=()=>{qi=Math.max(0,qi-1);render()};document.getElementById('qn').onclick=()=>{qi=Math.min(Q.length-1,qi+1);render()}}
+  function render2(){nav.innerHTML=Q.map((_,i)=>`<span class="${i===qi?'cur ':''}${st[i]===true?'ok':st[i]===false?'bad':''}" data-i="${i}">${i+1}</span>`).join('');nav.querySelectorAll('span').forEach(s=>s.onclick=()=>{qi=+s.dataset.i;render()});
+    box.querySelector('.note').textContent=`Aciertos: ${st.filter(x=>x===true).length} / ${Q.length}`}
+  render();
+})();
+
+</script>
+</body>
+</html>
