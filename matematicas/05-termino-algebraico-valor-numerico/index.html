@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matemáticas · Sesión 5 · Término algebraico y valor numérico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#27342E; --bg2:#1E2924; --panel:#30403A; --line:rgba(238,245,241,.06);
+  --chalk:#EEF5F1; --dim:#B9C9C1; --mint:#9FE0C4; --mint2:#5FBF99;
+  --yellow:#F6D776; --coral:#F4A28C; --blue:#9CC9F2; --lilac:#C9B6F2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg2);color:var(--chalk);font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+
+/* ---------- escenario 16:9 que se escala ---------- */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;flex:none;transform-origin:center center;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:40px 40px;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#stage::before,#stage::after{content:"";position:absolute;border-radius:50%;background:rgba(0,0,0,.18);pointer-events:none}
+#stage::before{width:420px;height:300px;left:-160px;top:-170px}
+#stage::after{width:520px;height:360px;right:-200px;bottom:-220px}
+
+.slide{position:absolute;inset:0;padding:56px 80px 84px;display:none;flex-direction:column;z-index:1}
+.slide.active{display:flex;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.kicker{font-family:Caveat,cursive;font-size:30px;color:var(--mint);line-height:1}
+h1{font-family:Caveat,cursive;font-weight:700;font-size:96px;line-height:.95}
+h2{font-family:Caveat,cursive;font-weight:700;font-size:62px;line-height:1;margin:4px 0 18px}
+h3{font-size:22px;font-weight:800;margin-bottom:6px}
+p,li{font-size:22px;line-height:1.45}
+.dim{color:var(--dim)}
+.mint{color:var(--mint)} .yellow{color:var(--yellow)} .coral{color:var(--coral)} .blue{color:var(--blue)} .lilac{color:var(--lilac)}
+.chalk-line{height:3px;width:120px;background:var(--mint);border-radius:3px;margin:10px 0 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:rgba(48,64,58,.85);border:2px solid rgba(159,224,196,.18);border-radius:16px;padding:18px 20px}
+.card.hl{border-color:var(--mint)}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(159,224,196,.16);color:var(--mint);font-weight:700;font-size:16px}
+.math{font-family:"Nunito",sans-serif;font-weight:700;letter-spacing:.5px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.05}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.fr>span:last-child{padding:0 4px}
+.btn{background:var(--mint);color:#16211C;border:none;border-radius:10px;padding:9px 18px;font-weight:800;font-size:18px}
+.btn.ghost{background:transparent;color:var(--mint);border:2px solid var(--mint)}
+.btn:hover{filter:brightness(1.08)}
+.field{background:#1E2924;border:2px solid rgba(159,224,196,.35);color:var(--chalk);border-radius:10px;padding:8px 10px;font-size:20px;font-weight:700;width:90px;text-align:center}
+.step{opacity:0;transform:translateY(6px);transition:all .35s ease}
+.step.shown{opacity:1;transform:none}
+.note{font-size:17px;color:var(--dim)}
+
+/* barra inferior */
+#bar{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;gap:14px;padding:0 26px;z-index:5;background:linear-gradient(transparent,rgba(0,0,0,.25))}
+#progress{flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden}
+#progress i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+#bar button{background:rgba(255,255,255,.08);border:none;color:var(--chalk);width:38px;height:38px;border-radius:10px;font-size:18px}
+#bar button:hover{background:rgba(159,224,196,.25)}
+#count{font-weight:800;font-size:16px;color:var(--dim);min-width:64px;text-align:center}
+#stepHint{font-size:14px;color:var(--yellow);min-width:150px;text-align:right}
+
+/* portada */
+.cover-eq{position:absolute;font-family:Caveat,cursive;color:rgba(238,245,241,.55);font-size:40px}
+
+/* árbol de clasificación */
+.tree{margin-top:2px}.br{display:flex;align-items:center;gap:14px}.kids{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-left:3px solid var(--mint);border-radius:14px;padding:6px 0 6px 16px}
+.node{background:var(--panel);border:2px solid rgba(159,224,196,.3);border-radius:12px;padding:6px 14px;font-weight:800;font-size:18px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.node:hover,.node.sel{border-color:var(--yellow);color:var(--yellow);transform:translateY(-2px)}
+.row{display:flex;justify-content:center;gap:16px}
+#treeInfo{min-height:96px}
+
+/* conjuntos anidados */
+.sets{position:relative;width:560px;height:400px}
+.set{position:absolute;border:3px solid;border-radius:26px;transition:all .3s;padding:8px 14px;font-weight:800;font-size:18px}
+.set.on{box-shadow:0 0 0 4px rgba(246,215,118,.35) inset;background:rgba(246,215,118,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--panel);border:2px solid rgba(238,245,241,.2);color:var(--chalk);border-radius:10px;padding:8px 14px;font-size:20px;font-weight:800}
+.chip.sel{border-color:var(--yellow);color:var(--yellow)}
+
+/* criba */
+.sieve{display:grid;grid-template-columns:repeat(10,52px);gap:6px}
+.sieve div{height:44px;border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;transition:all .3s}
+.sieve .x{opacity:.25;text-decoration:line-through}
+.sieve .p{background:var(--mint);color:#16211C}
+.sieve .one{opacity:.35}
+
+/* tarjetas que giran */
+.flip{perspective:900px;height:150px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.f .in{transform:rotateY(180deg)}
+.flip .fa,.flip .fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.flip .fa{background:var(--panel);border:2px solid rgba(159,224,196,.3)}
+.flip .fb{background:#3A4F46;border:2px solid var(--mint);transform:rotateY(180deg)}
+.flip .fa b{font-family:Caveat,cursive;font-size:40px;color:var(--mint)}
+.flip .fb p{font-size:20px}
+
+/* quiz */
+.q{display:none}.q.on{display:block}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.opt{background:var(--panel);border:2px solid rgba(238,245,241,.18);border-radius:12px;padding:14px 18px;font-size:22px;font-weight:700;color:var(--chalk);text-align:left}
+.opt.ok{border-color:var(--mint);background:rgba(95,191,153,.25)}
+.opt.bad{border-color:var(--coral);background:rgba(244,162,140,.18)}
+.fb{margin-top:16px;font-size:20px;min-height:60px}
+.qnav{display:flex;gap:8px;margin-top:6px}
+.qnav span{width:30px;height:30px;border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;cursor:pointer}
+.qnav span.cur{outline:2px solid var(--yellow)} .qnav span.ok{background:var(--mint2)} .qnav span.bad{background:#B66A57}
+
+table.ladder{border-collapse:collapse;font-size:22px;font-weight:800}
+table.ladder td{padding:4px 14px;text-align:center}
+table.ladder td.div{border-left:3px solid var(--mint);color:var(--yellow)}
+
+.chip{cursor:pointer}
+.step{display:block;margin-top:8px}
+sup{font-size:.6em;line-height:0}
+sup{font-size:.7em;line-height:0}sub{line-height:0}
+.tblk td,.tblk th{padding:6px 14px;text-align:left;border-bottom:1px solid rgba(238,245,241,.12);font-size:20px}
+.tblk{border-collapse:collapse;width:100%}.tblk th{color:var(--mint);font-weight:800}
+.sv{background:rgba(30,41,36,.7);border-radius:16px;flex:none}
+.side{display:flex;gap:30px;align-items:flex-start}.side>div{flex:1;min-width:0}
+.gap>*+*{margin-top:12px}
+input[type=range]{vertical-align:middle;accent-color:var(--mint)}
+button:disabled{cursor:default}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<!-- 1 PORTADA -->
+<section class="slide" style="justify-content:center">
+  <div class="cover-eq" style="left:70px;top:40px">−4x²y³</div>
+  <div class="cover-eq" style="right:90px;bottom:110px">4x − 9x = −5x</div>
+  <div class="cover-eq" style="right:120px;top:70px">"el doble de un número" = 2x</div>
+  <div class="kicker">Matemáticas · Unidad 1 · Sesión 5</div>
+  <h1 style="margin:14px 0 10px">Término algebraico<br>y valor numérico</h1>
+  <div class="chalk-line"></div>
+  <p class="dim">Guía CONAMAT, páginas 110 a 113</p>
+  <p class="note" style="margin-top:40px">Usa ← → (o los botones de abajo) para avanzar. La tecla F pone pantalla completa.</p>
+</section>
+
+<!-- 2 RUTA -->
+<section class="slide">
+  <div class="kicker">Lo que veremos hoy</div>
+  <h2>Ruta de la clase</h2>
+  <div class="grid2" style="margin-top:10px">
+    <div class="card"><span class="pill">1</span><h3 style="margin-top:10px">Partes de un término</h3><p class="dim">Coeficiente, bases y exponentes.</p></div>
+    <div class="card"><span class="pill">2</span><h3 style="margin-top:10px">Lenguaje algebraico</h3><p class="dim">Pasar una oración a una expresión con letras.</p></div>
+    <div class="card"><span class="pill">3</span><h3 style="margin-top:10px">Términos semejantes</h3><p class="dim">Reconocerlos y reducirlos.</p></div>
+    <div class="card"><span class="pill">4</span><h3 style="margin-top:10px">Valor numérico</h3><p class="dim">Cambiar las letras por números y calcular.</p></div>
+  </div>
+  <p style="margin-top:26px">Al final: <span class="yellow">10 reactivos tipo examen</span> para practicar.</p>
+</section>
+
+<!-- 3 PARTES -->
+<section class="slide">
+  <div class="kicker">Parte 1 · El término algebraico (monomio)</div>
+  <h2>Da clic en cada parte del término</h2>
+  <div class="side">
+    <svg id="parts" viewBox="0 0 560 330" width="560" height="330" class="sv"></svg>
+    <div class="gap">
+      <div class="card hl" id="partInfo" style="min-height:170px"></div>
+      <div class="card"><h3 class="yellow">Los "1" que no se escriben</h3><p class="math">mn = 1·m<sup>1</sup>n<sup>1</sup></p><p style="margin-top:4px">Coeficiente <b>1</b>; exponentes <b>1</b> y <b>1</b>.</p></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:14px">Un término (o monomio) no tiene sumas ni restas que lo separen: −4x²y³ es un término; 3x + 2y son dos.</p>
+</section>
+
+<!-- 4 TABLA -->
+<section class="slide">
+  <div class="kicker">Parte 1 · Practica</div>
+  <h2>Completa la tabla</h2>
+  <p>Escribe el coeficiente y los exponentes. Las fracciones se escriben así: −2/3</p>
+  <table class="ladder" id="tt" style="margin-top:12px"></table>
+  <p style="margin-top:16px"><button class="btn" id="ttC">Revisar</button> <button class="btn ghost" id="ttS">Ver respuestas</button> <b id="ttO" style="margin-left:12px"></b></p>
+</section>
+
+<!-- 5 LENGUAJE -->
+<section class="slide">
+  <div class="kicker">Parte 2 · Lenguaje algebraico</div>
+  <h2>Cada palabra indica una operación</h2>
+  <div class="grid2">
+    <table class="tblk">
+      <tr><th>Lenguaje común</th><th>Algebraico</th></tr>
+      <tr><td>Un número cualquiera</td><td class="math">x</td></tr>
+      <tr><td>El doble / el triple</td><td class="math">2x / 3x</td></tr>
+      <tr><td>La mitad / la quinta parte</td><td class="math"><span class="fr"><span>x</span><span>2</span></span> / <span class="fr"><span>x</span><span>5</span></span></td></tr>
+      <tr><td>El cuadrado / el cubo</td><td class="math">x² / x³</td></tr>
+      <tr><td>Aumentado en 3 / disminuido en 3</td><td class="math">x + 3 / x − 3</td></tr>
+      <tr><td>La diferencia de dos números</td><td class="math">x − y</td></tr>
+      <tr><td>La semidiferencia de dos números</td><td class="math"><span class="fr"><span>x − y</span><span>2</span></span></td></tr>
+    </table>
+    <div class="gap">
+      <div class="card hl"><h3 class="coral">Trampa de examen: el orden importa</h3>
+        <p>El <b class="yellow">cubo</b> de la <b>suma</b>: primero sumas, luego elevas.</p><p class="math yellow" style="font-size:28px">(x + y)³</p>
+        <p style="margin-top:8px">La <b class="mint">suma</b> de los <b>cubos</b>: primero elevas, luego sumas.</p><p class="math mint" style="font-size:28px">x³ + y³</p></div>
+      <div class="card"><p style="font-size:19px">Compruébalo con x = 1, y = 2: (1 + 2)³ = <b>27</b>, pero 1³ + 2³ = <b>9</b>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 TRADUCIR PASO A PASO -->
+<section class="slide">
+  <div class="kicker">Parte 2 · Ejemplos paso a paso</div>
+  <h2>Traduce por pedazos</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>"Cinco terceras partes de un número, aumentado en siete cuartos, es igual a cinco"</h3>
+      <p class="step"><span class="pill">1</span> Cinco terceras partes de un número: <b class="yellow math"><span class="fr"><span>5</span><span>3</span></span>x</b></p>
+      <p class="step"><span class="pill">2</span> Aumentado en siete cuartos: <b class="yellow math">+ <span class="fr"><span>7</span><span>4</span></span></b></p>
+      <p class="step"><span class="pill">3</span> Es igual a cinco: <b class="yellow math">= 5</b></p>
+      <p class="step"><span class="pill">✔</span> <b class="mint math" style="font-size:28px"><span class="fr"><span>5</span><span>3</span></span>x + <span class="fr"><span>7</span><span>4</span></span> = 5</b></p>
+    </div>
+    <div class="card">
+      <h3>Carlos tiene x; Valeria, la tercera parte de lo de Carlos; Mariana, la cuarta parte del duplo de lo de Carlos. Entre los 3 suman 90.</h3>
+      <p class="step"><span class="pill">1</span> Carlos: <b class="yellow math">x</b> · Valeria: <b class="yellow math"><span class="fr"><span>1</span><span>3</span></span>x</b></p>
+      <p class="step"><span class="pill">2</span> Duplo de Carlos: 2x. Mariana: <b class="yellow math"><span class="fr"><span>1</span><span>4</span></span>(2x)</b></p>
+      <p class="step"><span class="pill">✔</span> <b class="mint math" style="font-size:26px">x + <span class="fr"><span>1</span><span>3</span></span>x + <span class="fr"><span>1</span><span>4</span></span>(2x) = 90</b></p>
+    </div>
+  </div>
+  <div style="margin-top:auto"><button class="btn" data-next-step>Siguiente paso</button> <span class="note">o presiona →</span></div>
+</section>
+
+<!-- 7 JUEGO -->
+<section class="slide">
+  <div class="kicker">Parte 2 · Practica</div>
+  <h2>¿Cuál expresión corresponde?</h2>
+  <div id="langG"></div>
+</section>
+
+<!-- 8 SEMEJANTES -->
+<section class="slide">
+  <div class="kicker">Parte 3 · Términos semejantes</div>
+  <h2>Mismas letras con los mismos exponentes</h2>
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="card"><p><b class="mint">Sí son:</b> <span class="math">3x² y −2x²</span> · <span class="math"><span class="fr"><span>1</span><span>2</span></span>x³y y 5x³y</span></p><p class="note" style="margin-top:4px">El coeficiente puede ser distinto.</p></div>
+    <div class="card"><p><b class="coral">No son:</b> <span class="math">3x²y y 4xy²</span> · <span class="math">4x³ y 5x</span></p><p class="note" style="margin-top:4px">Cambian los exponentes de las letras.</p></div>
+  </div>
+  <div id="simG"></div>
+</section>
+
+<!-- 9 REDUCCIÓN -->
+<section class="slide">
+  <div class="kicker">Parte 3 · Reducción de términos semejantes</div>
+  <h2>Se operan los coeficientes; las letras quedan igual</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Reduce −3mn + 7mn − 2mn</h3>
+      <p class="step"><span class="pill">1</span> Todos tienen <b class="yellow">mn</b>: son semejantes.</p>
+      <p class="step"><span class="pill">2</span> Junta coeficientes: (−3 + 7 − 2)mn</p>
+      <p class="step"><span class="pill">3</span> −3 + 7 − 2 = 2 → <b class="mint math" style="font-size:28px">2mn</b></p>
+    </div>
+    <div class="card">
+      <h3>Reduce <span class="math"><span class="fr"><span>1</span><span>2</span></span>a²b³ − <span class="fr"><span>2</span><span>3</span></span>a²b³ + <span class="fr"><span>5</span><span>6</span></span>a²b³</span></h3>
+      <p class="step"><span class="pill">1</span> Común denominador de 2, 3 y 6: <b class="yellow">6</b></p>
+      <p class="step"><span class="pill">2</span> <span class="math"><span class="fr"><span>3 − 4 + 5</span><span>6</span></span> = <span class="fr"><span>4</span><span>6</span></span> = <span class="fr"><span>2</span><span>3</span></span></span></p>
+      <p class="step"><span class="pill">3</span> Resultado: <b class="mint math" style="font-size:28px"><span class="fr"><span>2</span><span>3</span></span>a²b³</b></p>
+    </div>
+  </div>
+  <div class="card hl" style="margin-top:16px"><p><b class="coral">Error común:</b> 4x − 9x <b>no</b> es −5x². Los exponentes no cambian al sumar o restar: 4x − 9x = <b class="mint">−5x</b>.</p></div>
+  <div style="margin-top:auto"><button class="btn" data-next-step>Siguiente paso</button> <span class="note">o presiona →</span></div>
+</section>
+
+<!-- 10 AGRUPAR -->
+<section class="slide">
+  <div class="kicker">Parte 3 · Con dos letras</div>
+  <h2>Agrupa por color y luego reduce</h2>
+  <div class="card" style="text-align:center"><p class="note">Da clic en los términos que lleven <b>x</b></p><div id="grp" class="chips" style="justify-content:center;margin-top:10px"></div></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card" id="grpX" style="min-height:120px"></div>
+    <div class="card" id="grpY" style="min-height:120px"></div>
+  </div>
+  <div class="card hl" id="grpR" style="margin-top:16px;text-align:center;min-height:76px;font-size:24px"></div>
+  <p style="margin-top:12px"><button class="btn ghost" id="grpN">Otra expresión</button></p>
+</section>
+
+<!-- 11 VALOR NUMÉRICO -->
+<section class="slide">
+  <div class="kicker">Parte 4 · Valor numérico</div>
+  <h2>Cambia cada letra por su número, con paréntesis</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Si x = 2, y = −3, calcula 3x²y</h3>
+      <p class="step"><span class="pill">1</span> Sustituye: <b class="yellow math">3(2)²(−3)</b></p>
+      <p class="step"><span class="pill">2</span> Primero la potencia: (2)² = 4 → <b class="yellow math">3(4)(−3)</b></p>
+      <p class="step"><span class="pill">3</span> Multiplica: 12(−3) = <b class="mint" style="font-size:30px">−36</b></p>
+    </div>
+    <div class="card hl">
+      <h3 class="coral">¿Por qué los paréntesis?</h3>
+      <p>Si x = −4, entonces x² es:</p>
+      <p class="step"><span class="pill">✔</span> <span class="math">(−4)² = (−4)(−4) = <b class="mint">16</b></span></p>
+      <p class="step"><span class="pill">✘</span> <span class="math coral">−4² = −(4·4) = −16</span></p>
+      <p class="step note">Sin paréntesis, el exponente solo afecta al 4 y no al signo.</p>
+    </div>
+  </div>
+  <p style="margin-top:18px">Orden de operaciones: <b class="yellow">potencias y raíces</b> → <b class="yellow">multiplicación y división</b> → <b class="yellow">suma y resta</b>.</p>
+  <div style="margin-top:auto"><button class="btn" data-next-step>Siguiente paso</button> <span class="note">o presiona →</span></div>
+</section>
+
+<!-- 12 EJEMPLOS LARGOS -->
+<section class="slide">
+  <div class="kicker">Parte 4 · Ejemplos de la guía</div>
+  <h2>Con varios términos y con fracciones</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>3a²b − 2ab + 4ab², si a = −4 y b = −1</h3>
+      <p class="step"><span class="pill">1</span> <span class="math">3(−4)²(−1) − 2(−4)(−1) + 4(−4)(−1)²</span></p>
+      <p class="step"><span class="pill">2</span> Potencias: <span class="math">3(16)(−1) − 2(−4)(−1) + 4(−4)(1)</span></p>
+      <p class="step"><span class="pill">3</span> Productos: <span class="math yellow">−48 − 8 − 16</span></p>
+      <p class="step"><span class="pill">4</span> Resultado: <b class="mint" style="font-size:30px">−72</b></p>
+    </div>
+    <div class="card">
+      <h3>Raíz de <span class="math"><span class="fr"><span>x + y</span><span>y + z</span></span></span>, si x = <span class="fr"><span>1</span><span>4</span></span>, y = <span class="fr"><span>1</span><span>3</span></span>, z = 2</h3>
+      <p class="step"><span class="pill">1</span> Arriba: <span class="math"><span class="fr"><span>1</span><span>4</span></span> + <span class="fr"><span>1</span><span>3</span></span> = <b class="yellow"><span class="fr"><span>7</span><span>12</span></span></b></span></p>
+      <p class="step"><span class="pill">2</span> Abajo: <span class="math"><span class="fr"><span>1</span><span>3</span></span> + 2 = <b class="yellow"><span class="fr"><span>7</span><span>3</span></span></b></span></p>
+      <p class="step"><span class="pill">3</span> Divide: <span class="math"><span class="fr"><span>7</span><span>12</span></span> ÷ <span class="fr"><span>7</span><span>3</span></span> = <span class="fr"><span>(7)(3)</span><span>(12)(7)</span></span> = <span class="fr"><span>1</span><span>4</span></span></span></p>
+      <p class="step"><span class="pill">4</span> Raíz de <span class="fr"><span>1</span><span>4</span></span> = <b class="mint" style="font-size:28px"><span class="fr"><span>1</span><span>2</span></span></b></p>
+    </div>
+  </div>
+  <div style="margin-top:auto"><button class="btn" data-next-step>Siguiente paso</button> <span class="note">o presiona →</span></div>
+</section>
+
+<!-- 13 CALCULADORA -->
+<section class="slide">
+  <div class="kicker">Parte 4 · Pruébalo</div>
+  <h2>Cambia los valores y sigue cada paso</h2>
+  <div class="chips" id="vnE"></div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card gap">
+      <p>x = <input type="range" id="vnX" min="-5" max="5" value="-2" style="width:280px"> <b class="yellow" id="vnXv"></b></p>
+      <p>y = <input type="range" id="vnY" min="-5" max="5" value="3" style="width:280px"> <b class="yellow" id="vnYv"></b></p>
+      <p class="note">Antes de ver el resultado, calcúlalo en tu cuaderno.</p>
+      <button class="btn" id="vnS">Mostrar solución</button>
+    </div>
+    <div class="card hl" id="vnO" style="min-height:220px"></div>
+  </div>
+</section>
+
+<!-- 14 PRÁCTICA -->
+<section class="slide">
+  <div class="kicker">Práctica tipo examen</div>
+  <h2 style="margin-bottom:6px">Reactivos</h2>
+  <div class="qnav" id="qnav"></div>
+  <div id="quiz" style="margin-top:18px"></div>
+</section>
+
+<!-- 15 CIERRE -->
+<section class="slide">
+  <div class="kicker">Cierre</div>
+  <h2>Lo que hay que llevarse hoy</h2>
+  <div class="grid2">
+    <div class="card"><p>✔ Un término tiene coeficiente, bases y exponentes. Si no se ve número, es 1.</p><p>✔ "El cubo de la suma" = (x + y)³; "la suma de los cubos" = x³ + y³.</p></div>
+    <div class="card"><p>✔ Semejantes: mismas letras con los mismos exponentes. Se operan solo los coeficientes.</p><p>✔ Valor numérico: sustituye con paréntesis y respeta el orden de operaciones.</p></div>
+  </div>
+  <div class="card hl" style="margin-top:20px"><h3 class="yellow">Tarea</h3><p>Resolver los reactivos 59 a 70 del ejercicio 3 de la unidad (págs. 128 y 129). Siguiente clase de Matemáticas: <b>operaciones con polinomios: suma, resta y multiplicación</b> (desde la pág. 113).</p></div>
+</section>
+
+<div id="bar">
+  <a id="home" href="../" title="Volver a Matemáticas" style="display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);color:#EEF5F1;width:38px;height:38px;border-radius:10px;font-size:18px;text-decoration:none">⌂</a>
+  <button id="prev" title="Anterior">←</button>
+  <button id="next" title="Siguiente">→</button>
+  <div id="count"></div>
+  <div id="progress"><i></i></div>
+  <div id="stepHint"></div>
+  <button id="fs" title="Pantalla completa">⛶</button>
+</div>
+</div></div>
+<script>
+/* ================= navegación ================= */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1300,innerHeight/740);stage.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+function hidden(){return [...slides[cur].querySelectorAll('.step:not(.shown)')]}
+function show(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  document.getElementById('count').textContent=`${cur+1} / ${slides.length}`;
+  document.querySelector('#progress i').style.width=((cur+1)/slides.length*100)+'%';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}hint();
+}
+function hint(){const h=hidden().length;document.getElementById('stepHint').textContent=h?`${h} paso(s) por mostrar`:''}
+function next(){const h=hidden();if(h.length){h[0].classList.add('shown');hint()}else show(cur+1)}
+function prev(){show(cur-1)}
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+document.querySelectorAll('[data-next-step]').forEach(b=>b.onclick=()=>{const h=hidden();if(h.length){h[0].classList.add('shown');hint()}});
+document.getElementById('fs').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  else if(e.key==='f'||e.key==='F')document.getElementById('fs').click();
+});
+let start=NaN;try{start=parseInt(location.hash.slice(1))}catch(e){}show(isNaN(start)?0:start-1);
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
+const neg=x=>String(x).replace('-','−');
+const $=id=>document.getElementById(id);
+const active=el=>el.closest('.slide').classList.contains('active');
+
+/* ================= reactivos tipo examen ================= */
+function makeQuiz(Q){
+  const box=$('quiz'),nav=$('qnav');let qi=0;const ans=Q.map(()=>null);
+  function render(){
+    nav.innerHTML=Q.map((q,i)=>`<span class="${i===qi?'cur ':''}${ans[i]===null?'':ans[i]===q[2]?'ok':'bad'}" data-i="${i}">${i+1}</span>`).join('');
+    nav.querySelectorAll('span').forEach(s=>s.onclick=()=>{qi=+s.dataset.i;render()});
+    const [t,o,ok,ex]=Q[qi],a=ans[qi];
+    box.innerHTML=`<p style="font-size:26px;font-weight:800">${qi+1}. ${t}</p><div class="opts">${o.map((x,i)=>`<button class="opt ${a!==null&&i===ok?'ok':''} ${a===i&&i!==ok?'bad':''}" ${a!==null?'disabled':''} data-i="${i}"><b class="mint">${'abcd'[i]})</b> ${x}</button>`).join('')}</div>
+    <div class="fb">${a===null?'':`<b class="${a===ok?'mint':'coral'}">${a===ok?'¡Correcto!':'Casi.'}</b> ${ex}`}</div>
+    <div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" id="qp">← Anterior</button><button class="btn" id="qn">Siguiente →</button><span class="note" style="margin-left:auto;align-self:center">Aciertos: ${ans.filter((x,i)=>x===Q[i][2]).length} / ${Q.length}</span></div>`;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ans[qi]=+b.dataset.i;render()});
+    $('qp').onclick=()=>{qi=Math.max(0,qi-1);render()};$('qn').onclick=()=>{qi=Math.min(Q.length-1,qi+1);render()}}
+  render();
+}
+/* ================= juego de opción rápida: E=[pregunta, índice correcto, explicación] ================= */
+function makeGame(id,E,opts){
+  const box=$(id);let i=0,ok=0;
+  function render(){
+    if(i>=E.length){box.innerHTML=`<div class="card hl" style="text-align:center;padding:36px"><p style="font-size:32px;font-weight:800" class="mint">${ok} de ${E.length} correctas</p><button class="btn" style="margin-top:14px">Repetir</button></div>`;box.querySelector('.btn').onclick=()=>{i=0;ok=0;render()};return}
+    const e=E[i],O=e[3]||opts;
+    box.innerHTML=`<p class="note">${i+1} de ${E.length}</p><div class="card" style="margin-top:6px;padding:20px;text-align:center"><p style="font-size:30px;font-weight:800">${e[0]}</p></div>
+    <div style="display:grid;grid-template-columns:repeat(${O.length},1fr);gap:14px;margin-top:14px">${O.map((g,k)=>`<button class="opt" data-k="${k}" style="text-align:center">${g}</button>`).join('')}</div><div class="fb"></div>`;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=+b.dataset.k===e[1];if(g)ok++;
+      box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===e[1])x.classList.add('ok')});if(!g)b.classList.add('bad');
+      const f=box.querySelector('.fb');f.innerHTML=`<b class="${g?'mint':'coral'}">${g?'¡Correcto!':'No.'}</b> ${e[2]} <button class="btn" style="margin-left:12px">Siguiente →</button>`;
+      f.querySelector('.btn').onclick=()=>{i++;render()}})}
+  render();
+}
+
+/* ===== 3 partes del término ===== */
+(function(){
+  const P={c:['Coeficiente: −4','#F6D776','Es el número que multiplica a las letras. <b>Incluye el signo</b>: aquí es −4, no 4.'],
+    b:['Bases: x, y','#9FE0C4','Son las letras (literales). Representan números que no conocemos o que pueden cambiar.'],
+    e:['Exponentes: 2 y 3','#F4A28C','Dicen cuántas veces se multiplica cada base: x² = x · x, y³ = y · y · y. El 2 es solo de la x; el 3, solo de la y.']};
+  function draw(k){const o=x=>k===x?1:.55;
+    const lab=(x1,y1,x2,y2,c,t,kk)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="3" opacity="${o(kk)}"/><text x="${x2}" y="${y2+(y2>y1?26:-10)}" fill="${c}" font-size="22" font-weight="800" text-anchor="middle" opacity="${o(kk)}">${t}</text>`;
+    $('parts').innerHTML='<g transform="translate(45,0)">'+lab(125,215,125,265,'#F6D776','coeficiente','c')+
+      lab(232,215,275,268,'#9FE0C4','bases','b')+lab(338,250,300,268,'#9FE0C4','','b')+
+      lab(312,82,345,52,'#F4A28C','exponentes','e')+lab(440,82,385,52,'#F4A28C','','e')+
+      `<g font-weight="800" style="cursor:pointer"><text data-k="c" x="180" y="200" font-size="140" fill="#F6D776" text-anchor="end">−4</text>
+      <text data-k="b" x="225" y="200" font-size="140" fill="#9FE0C4" text-anchor="middle">x</text><text data-k="e" x="290" y="138" font-size="70" fill="#F4A28C" text-anchor="middle">2</text>
+      <text data-k="b" x="355" y="200" font-size="140" fill="#9FE0C4" text-anchor="middle">y</text><text data-k="e" x="420" y="138" font-size="70" fill="#F4A28C" text-anchor="middle">3</text></g></g>`;
+    $('partInfo').innerHTML=`<h3 style="color:${P[k][1]};font-size:28px">${P[k][0]}</h3><p>${P[k][2]}</p>`;
+    $('parts').querySelectorAll('[data-k]').forEach(t=>t.onclick=()=>draw(t.dataset.k))}
+  draw('c');
+})();
+
+/* ===== 4 tabla ===== */
+(function(){
+  const T=[['7a³b²','7','a, b',['3','2']],['−x²y','−1','x, y',['2','1']],['mn','1','m, n',['1','1']],[`−${fr(2,3)}(x + y)²`,'−2/3','(x + y)',['2']],[`${fr('5pq<sup>4</sup>',2)}`,'5/2','p, q',['1','4']]];
+  const f=(id)=>`<input class="field" id="${id}" autocomplete="off" aria-label="respuesta">`;
+  $('tt').innerHTML='<tr><td class="mint">Término</td><td class="mint">Coeficiente</td><td class="mint">Base(s)</td><td class="mint">Exponente(s)</td></tr>'+T.map((r,i)=>`<tr><td class="math" style="font-size:26px">${r[0]}</td><td>${f('tc'+i)}</td><td>${r[2]}</td><td>${r[3].map((_,j)=>f(`te${i}_${j}`)).join(' ')}</td></tr>`).join('');
+  const cells=T.flatMap((r,i)=>[['tc'+i,r[1]],...r[3].map((e,j)=>[`te${i}_${j}`,e])]);
+  const norm=s=>s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(/^\+/,'');
+  const val=s=>{const m=norm(s).match(/^(-?\d+(?:\.\d+)?)(?:\/(\d+))?$/);return m?m[1]/(m[2]||1):NaN};
+  $('ttC').onclick=()=>{let ok=0;cells.forEach(([id,a])=>{const e=$(id),g=Math.abs(val(e.value)-val(a))<1e-9;if(g)ok++;e.style.borderColor=g?'#5FBF99':'#F4A28C'});$('ttO').textContent=`${ok} de ${cells.length} correctas`};
+  $('ttS').onclick=()=>{cells.forEach(([id,a])=>{$(id).value=a;$(id).style.borderColor='#F6D776'});$('ttO').textContent=''};
+})();
+
+/* ===== 7 lenguaje ===== */
+makeGame('langG',[
+ ['"El triple de un número disminuido en 5 unidades"',0,'Triple de un número: 3x. Disminuido en 5: − 5.',['3x − 5','5 − 3x','x³ − 5']],
+ ['"El cuadrado de la suma de dos números"',2,'Primero la suma y luego el cuadrado de todo.',['x² + y²','2(x + y)','(x + y)²']],
+ ['"La suma de los cuadrados de dos números"',0,'Primero cada cuadrado y luego la suma.',['x² + y²','(x + y)²','(x² + y)²']],
+ ['"La mitad de la diferencia de dos números"',1,'La diferencia es x − y; toda ella se divide entre 2.',[`x − ${fr('y','2')}`,fr('x − y','2'),'2(x − y)']],
+ ['"El producto de dos números más su suma"',2,'Producto: xy. Más su suma: + (x + y).',['(x + y)xy','x + y + 2','xy + (x + y)']],
+ ['"El doble de un número es igual al cuadrado de otro"',1,'"Es igual a" se escribe con el signo =.',['x² = y²','2x = y²','2x + y²']]
+]);
+
+/* ===== 8 semejantes ===== */
+makeGame('simG',[
+ ['5ab² &nbsp;y&nbsp; −9ab²',0,'Mismas letras, mismos exponentes.'],
+ ['2x³ &nbsp;y&nbsp; 2x²',1,'El coeficiente es igual, pero los exponentes no.'],
+ ['4xy &nbsp;y&nbsp; −yx',0,'El orden no importa: yx = xy.'],
+ ['7m²n &nbsp;y&nbsp; 7mn²',1,'En uno la m va al cuadrado; en el otro, la n.'],
+ ['3(x + y)² &nbsp;y&nbsp; −8(x + y)²',0,'La base (x + y) y el exponente 2 son iguales.']
+],['Son semejantes','No son semejantes']);
+
+/* ===== 10 agrupar ===== */
+(function(){
+  const S=[[[10,'x'],[-8,'y'],[-12,'x'],[3,'y'],[-1,'x'],[1,'y']],[[4,'x'],[7,'y'],[-9,'x'],[-2,'y'],[3,'x'],[-10,'y']],[[-6,'x'],[5,'y'],[2,'x'],[-1,'y'],[9,'x'],[4,'y']]];
+  let k=0,sel;
+  const t=([c,v],i)=>{const s=c<0?'− ':(i?'+ ':'');const a=Math.abs(c);return s+(a===1?'':a)+v};
+  const mono=(c,v)=>c===0?'0':neg(c===1?'':c===-1?'-':c)+v;
+  function render(){const E=S[k];
+    $('grp').innerHTML=E.map((e,i)=>`<button class="chip" data-i="${i}" style="font-size:28px;${sel.has(i)?(e[1]==='x'?'border-color:#F6D776;color:#F6D776':'border-color:#F4A28C;color:#F4A28C'):''}">${t(e,i)}</button>`).join('');
+    $('grp').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(E[i][1]!=='x'){sel=new Set([...sel,i]);render();setTimeout(()=>{sel.delete(i);render()},700);return}sel.add(i);render()});
+    const nx=E.filter(e=>e[1]==='x').length,done=[...sel].filter(i=>E[i][1]==='x').length===nx;
+    const sum=v=>E.filter(e=>e[1]===v).reduce((a,e)=>a+e[0],0),lst=v=>E.filter(e=>e[1]===v).map((e,i)=>(e[0]<0?'− ':i?'+ ':'')+Math.abs(e[0])).join(' ');
+    $('grpX').innerHTML='<h3 class="yellow">Con x</h3>'+(done?`<p class="math">(${lst('x')})x = <b class="yellow">${mono(sum('x'),'x')}</b></p>`:`<p class="dim">Llevas ${[...sel].filter(i=>E[i][1]==='x').length} de ${nx}</p>`);
+    $('grpY').innerHTML='<h3 class="blue">Con y</h3>'+(done?`<p class="math">(${lst('y')})y = <b class="blue">${mono(sum('y'),'y')}</b></p>`:'<p class="dim">Son los que quedan.</p>');
+    const y=sum('y');$('grpR').innerHTML=done?`Resultado: <b class="mint math" style="font-size:32px">${mono(sum('x'),'x')} ${y<0?'−':'+'} ${Math.abs(y)===1?'':Math.abs(y)}y</b>`:'<span class="dim">Los términos con x no son semejantes a los términos con y: no se juntan en uno solo.</span>'}
+  $('grpN').onclick=()=>{k=(k+1)%S.length;sel=new Set();render()};sel=new Set();render();
+})();
+
+/* ===== 13 valor numérico ===== */
+(function(){
+  const p=n=>`(${neg(n)})`,sg=n=>(n<0?'− ':'+ ')+Math.abs(n);
+  const E=[['2x² + 3y',(x,y)=>[`2${p(x)}² + 3${p(y)}`,`2(${x*x}) + 3${p(y)}`,`${neg(2*x*x)} ${sg(3*y)}`,2*x*x+3*y]],
+    ['x² − 4xy',(x,y)=>[`${p(x)}² − 4${p(x)}${p(y)}`,`${x*x} − 4${p(x*y)}`,`${x*x} ${sg(-4*x*y)}`,x*x-4*x*y]],
+    ['−7x²y',(x,y)=>[`−7${p(x)}²${p(y)}`,`−7(${x*x})${p(y)}`,`${neg(-7*x*x+0)}${p(y)}`,-7*x*x*y]],
+    ['x³ − y²',(x,y)=>[`${p(x)}³ − ${p(y)}²`,`${neg(x**3)} − ${p(y*y)}`,`${neg(x**3)} − ${y*y}`,x**3-y*y]]];
+  let k=0;
+  function up(showS){const x=+$('vnX').value,y=+$('vnY').value;$('vnXv').textContent=neg(x);$('vnYv').textContent=neg(y);
+    $('vnE').innerHTML=E.map((e,i)=>`<button class="chip math ${i===k?'sel':''}" data-i="${i}" style="font-size:24px">${e[0]}</button>`).join('');
+    $('vnE').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{k=+b.dataset.i;up(false)});
+    const r=E[k][1](x,y);
+    $('vnO').innerHTML=`<h3 class="math" style="font-size:26px">${E[k][0]}</h3><p class="dim">x = ${neg(x)}, y = ${neg(y)}</p>`+(showS?`<p style="margin-top:8px"><span class="pill">1</span> Sustituye: <span class="math">${r[0]}</span></p><p style="margin-top:8px"><span class="pill">2</span> Potencias: <span class="math">${r[1]}</span></p><p style="margin-top:8px"><span class="pill">3</span> Productos: <span class="math">${r[2]}</span></p><p style="margin-top:8px"><span class="pill">✔</span> <b class="mint" style="font-size:32px">${neg(r[3]+0)}</b></p>`:'')}
+  $('vnX').oninput=$('vnY').oninput=()=>up(false);$('vnS').onclick=()=>up(true);up(false);
+})();
+
+/* ===== 14 reactivos ===== */
+makeQuiz([
+ ['En el término −5a³b, el coeficiente y el exponente de b son:',['5 y 0','−5 y 1','−5 y 3','5 y 1'],1,'El coeficiente incluye el signo (−5) y b sin exponente escrito es b¹.'],
+ ['La expresión algebraica de "el doble de un número aumentado en 7 unidades" es:',['x² + 7','2(7x)','2x + 7','2x − 7'],2,'Doble de un número: 2x. Aumentado en 7: + 7.'],
+ ['"El cubo de la diferencia de dos números" se escribe:',['x³ − y³','3(x − y)','x − y³','(x − y)³'],3,'Primero la diferencia (x − y) y todo eso al cubo.'],
+ ['"El cuadrado de un número más la tercera parte de otro" se representa como:',[`x² + ${fr(1,3)}y`,`2x + ${fr(1,3)}y`,'x² + 3y',`(x + ${fr(1,3)}y)²`],0,`Cuadrado de un número: x². Tercera parte de otro: ${fr(1,3)}y.`],
+ ['¿Cuál pareja está formada por términos semejantes?',['4x²y y 4xy²','3a y 3a²','−2p³q y 9p³q','5m y 5n'],2,'p³q aparece igual en los dos; solo cambia el coeficiente.'],
+ ['Al simplificar 9a − 5b − 12a + 2b, se obtiene:',['3a − 3b','−3a − 3b','−3a − 7b','21a − 7b'],1,'a: 9 − 12 = −3. b: −5 + 2 = −3.'],
+ [`Al simplificar ${fr(3,4)}x² − ${fr(1,2)}x² + x², se obtiene:`,[`${fr(5,4)}x²`,`${fr(1,4)}x²`,`${fr(5,4)}x<sup>6</sup>`,`${fr(3,4)}x²`],0,`Con denominador 4: (3 − 2 + 4)/4 = ${fr(5,4)}. El exponente no cambia.`],
+ ['Si x = −3, y = 2, el valor numérico de 2x²y es:',['−36','36','−24','72'],1,'2(−3)²(2) = 2(9)(2) = 36.'],
+ ['Al evaluar m = −1, n = −2 en 3m² + 4mn − n², se obtiene:',['−9','15','−1','7'],3,'3(1) + 4(2) − 4 = 3 + 8 − 4 = 7.'],
+ ['Con la regla y = x² − 3x − 4, los valores de y para x = −1 y x = 0 son:',['0 y −4','−6 y −4','2 y 4','0 y 4'],0,'x = −1: 1 + 3 − 4 = 0. x = 0: 0 − 0 − 4 = −4.']
+]);
+
+</script>
+</body>
+</html>
